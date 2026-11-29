@@ -1,0 +1,110 @@
+/* 97.3 — shared: categories, time in Europe/Rome, now playing. */
+(function () {
+  "use strict";
+  var C = window.R973_CONFIG || {};
+  var P = window.PALINSESTO || { slots: [], start: "2026-12-05T18:00:00+01:00", dayStartHour: 6 };
+  var HOUR = 3600e3;
+  var START = Date.parse(P.start);
+  var N = P.slots.length;
+  var END = START + N * HOUR;
+
+  /* Shades from deep (underground) to bright (the people's voice). fg chosen for contrast on each. */
+  var CATS = {
+    bagnore:    { it: "Bagnore 4",                 bg: "#2a0904", fg: "#f3b29d", kw: "bagnore geotermia sottosuolo terra underground" },
+    field:      { it: "Registrazioni sul campo",   bg: "#47120a", fg: "#f6bba8", kw: "field recordings registrazioni campo paesaggio sonoro ambiente" },
+    interviews: { it: "Interviste e co-creazioni", bg: "#66190b", fg: "#ffc8b6", kw: "interviews co-created interviste voci racconti storie co-creazione scuola" },
+    choirs:     { it: "Cori",                      bg: "#86220e", fg: "#ffd3c4", kw: "choirs cori coro canto voci minatori cardellini" },
+    music:      { it: "Sessioni musicali",         bg: "#a52c12", fg: "#ffe1d6", kw: "music sessions musica sessioni concerto" },
+    dj:         { it: "DJ set",                    bg: "#c93a17", fg: "#1a0503", kw: "dj sessions set notte elettronica" },
+    contrib:    { it: "Contributi",                bg: "#ee5a2c", fg: "#1a0503", kw: "contributors contributi suoni inviati ascoltatori posta" },
+    other:      { it: "Altro",                     bg: "#24100b", fg: "#f1b8a6", kw: "" }
+  };
+  var MODES = { premiere: "prima", replay: "replica", fallback: "riserva" };
+
+  /* ---- time, always shown in Arcidosso's time zone ---- */
+  var fmtParts = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", weekday: "short", day: "numeric",
+    month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", year: "numeric" });
+  function parts(ms) {
+    var o = {};
+    fmtParts.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
+    o.weekday = o.weekday.replace(".", ""); o.month = o.month.replace(".", "");
+    return o;
+  }
+  function dayLabel(ms) { var p = parts(ms); return p.weekday + " " + p.day + " " + p.month; }
+  function hm(ms) { var p = parts(ms); return p.hour + ":" + p.minute; }
+  /* "2026-12-12" + "21:40" in Rome -> ms. Uses the zone's real offset, not a hard-coded +01:00. */
+  function romeToMs(dateStr, timeStr) {
+    var guess = Date.parse(dateStr + "T" + timeStr + ":00Z");
+    for (var k = 0; k < 2; k++) {
+      var p = parts(guess);
+      var mon = { gen:1,feb:2,mar:3,apr:4,mag:5,giu:6,lug:7,ago:8,set:9,ott:10,nov:11,dic:12 }[p.month.toLowerCase()];
+      var shown = Date.UTC(+p.year, mon - 1, +p.day, +p.hour, +p.minute);
+      guess += Date.parse(dateStr + "T" + timeStr + ":00Z") - shown;
+    }
+    return guess;
+  }
+  function slotIndex(ms) { var i = Math.floor((ms - START) / HOUR); return i >= 0 && i < N ? i : -1; }
+  function slotStart(i) { return START + i * HOUR; }
+  function cat(key) { return CATS[key] || CATS.other; }
+  function slotText(i) {
+    var s = P.slots[i]; if (!s) return "";
+    return cat(s.c).it + (s.title ? " — " + s.title : "");
+  }
+  function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+
+  /* ---- now playing: tower report if fresh, otherwise the palinsesto ---- */
+  var nowURL = C.NOW_URL || (C.DROPBOX_URL ? C.DROPBOX_URL + (C.DROPBOX_URL.indexOf("?") < 0 ? "?" : "&") + "now=1" : "");
+  var tower = null; // last good report: {now:{file,title,...}, updated: ms}
+
+  function basename(f) { return String(f || "").split(/[\\/]/).pop(); }
+
+  function render() {
+    var t = Date.now();
+    var fresh = tower && tower.updated && (t - tower.updated) < (C.NOW_STALE_MIN || 4) * 60e3;
+    var i = slotIndex(t);
+    var label, file, fromGrid = false;
+    if (fresh) {
+      label = "in onda ora su 97.3 · Arcidosso (GR)";
+      file = basename(tower.now.file) || tower.now.title || "—";
+    } else if (i >= 0) {
+      label = "in onda ora su 97.3 · Arcidosso (GR)";
+      file = slotText(i); fromGrid = true;
+    } else if (t < START) {
+      label = "dal 5 dicembre, ore 18:00 su 97.3 · Arcidosso (GR)";
+      file = "";
+    } else {
+      label = "97.3 · Arcidosso (GR) · la trasmissione si è chiusa il 27 dicembre, ore 02:00";
+      file = "";
+    }
+    document.querySelectorAll("[data-now-label]").forEach(function (el) { el.textContent = label; });
+    document.querySelectorAll("[data-now-file]").forEach(function (el) {
+      el.textContent = file; el.classList.toggle("from-grid", fromGrid);
+      el.title = fromGrid ? "dal palinsesto" : "";
+    });
+    document.querySelectorAll("[data-now-dot]").forEach(function (el) { el.classList.toggle("off", !(fresh || i >= 0)); });
+  }
+
+  function poll() {
+    if (!nowURL || document.hidden) { render(); return; }
+    var sep = nowURL.indexOf("?") < 0 ? "?" : "&";
+    fetch(nowURL + sep + "_=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok && j.now && j.updated) tower = { now: j.now, updated: +j.updated };
+      })
+      .catch(function () { /* keep the last report; render() decides if it is still fresh */ })
+      .then(render);
+  }
+
+  window.R973 = { C: C, P: P, CATS: CATS, MODES: MODES, HOUR: HOUR, START: START, END: END, N: N,
+    parts: parts, dayLabel: dayLabel, hm: hm, romeToMs: romeToMs, slotIndex: slotIndex, slotStart: slotStart,
+    cat: cat, slotText: slotText, norm: norm, render: render };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-radio-name]").forEach(function (el) { el.textContent = C.RADIO_NAME || "Radio Tages"; });
+    poll();
+    setInterval(poll, (C.NOW_POLL_S || 30) * 1000);
+    setInterval(render, 20e3);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
+  });
+})();

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>palinsesto — 97.3</title>
+<meta name="theme-color" content="#070302">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="config.js"></script>
+<script src="data/palinsesto.js"></script>
+<script src="assets/common.js" defer></script>
+<script src="assets/palinsesto.js" defer></script>
+</head>
+<body class="pal">
+<div class="ground" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="97.3, home">97.3</a>
+  <nav aria-label="menu"><ul class="menu">
+    <li><a href="contribuisci.html">contribuisci</a></li>
+    <li><a href="palinsesto.html" aria-current="page">palinsesto</a></li>
+    <li><a href="about.html">about</a></li>
+  </ul></nav>
+  <p class="now-mini"><span class="dot" data-now-dot></span><span class="din" data-now-label></span> &nbsp; <span data-now-file></span></p>
+</header>
+
+<section class="page" aria-label="ricerca">
+  <h1>palinsesto</h1>
+  <div class="controls">
+    <label class="ctl"><span>cerca per nome o parola chiave</span>
+      <span class="in">
+        <input type="search" id="q" placeholder="coro, dj, bagnore, un nome…" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="qnext" title="vai al prossimo risultato">prossimo ↓</button>
+      </span>
+    </label>
+    <div class="ctl"><span>cosa va in onda il…</span>
+      <span class="in">
+        <select id="day" aria-label="giorno"></select>
+        <input type="time" id="time" value="12:00" step="60" aria-label="ora">
+        <button type="button" class="primary" id="go">vai</button>
+        <button type="button" id="nowbtn">adesso</button>
+      </span>
+    </div>
+  </div>
+  <ul class="legend" id="legend" aria-label="categorie"></ul>
+  <p class="readout" id="readout" aria-live="polite"></p>
+</section>
+
+<div class="gridwrap" id="wrap" tabindex="0" aria-label="griglia del palinsesto: ore in verticale, giornate in orizzontale">
+  <table class="grid" id="grid"></table>
+</div>
+</body>
+</html>
