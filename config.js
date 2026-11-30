@@ -8,7 +8,7 @@
  *              the site shows the programme from the palinsesto instead of a file name.
  */
 window.R973_CONFIG = {
-  DROPBOX_URL: "",
+  DROPBOX_URL: "https://script.google.com/macros/s/AKfycbxaKSV9-4QOjGtBW5TwoG_C7JpRcTw4Z_8zV7trFRT3CfcDMgmJi5c17WIEa6suegrJ/exec",
   NOW_URL: "",
   NOW_STALE_MIN: 4,
   NOW_POLL_S: 60,
