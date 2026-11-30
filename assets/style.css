@@ -281,7 +281,8 @@ table.grid { border-collapse: separate; border-spacing: 0; font-size: .82rem; }
 .grid thead th small { display: block; color: var(--ember); font-size: .72rem; letter-spacing: .03em; }
 .grid thead th.today { color: var(--glow); background: #1f0905; }
 .grid th.h { position: sticky; left: 0; z-index: 1; background: var(--crust); color: var(--lava); font-family: var(--din); font-weight: 700;
-  padding: 0 .65rem; text-align: right; min-width: 4.1rem; width: 4.1rem; border-right: 1px solid var(--line-hi); font-size: .95rem; }
+  padding: .3rem .65rem 0; text-align: right; min-width: 4.1rem; width: 4.1rem; border-right: 1px solid var(--line-hi); font-size: .95rem;
+  vertical-align: top; line-height: 1; }   /* the label sits on the hour line, like the cells' text */
 .grid thead th.corner { left: 0; z-index: 3; min-width: 4.1rem; width: 4.1rem; color: var(--ember); font-size: .7rem; text-align: right; border-right: 1px solid var(--line-hi); }
 .grid th.h.nowrow { color: var(--glow); }
 .grid td { background: var(--c, var(--crust)); color: var(--fg, var(--text)); height: 3.6rem; padding: .35rem .5rem; vertical-align: top;
