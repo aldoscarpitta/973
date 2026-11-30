@@ -1,8 +1,8 @@
-/* 97.3 — contribuisci: three forms (suono, album, campo), each with files or a link. "Registra ora" is registra.html. */
+/* 97.3 — contribuisci: one form for any material (files or a link, free "che cos'è"), plus "registra ora" (registra.html). */
 (function () {
   "use strict";
   var S = window.R973S, C = S.C, MAX = S.MAX, OPEN = S.OPEN;
-  var RIGHTS = { album: 1, campo: 1 };          // only these ask for the rights checkbox
+  var RIGHTS = { invio: 1 };                     // the upload form asks for rights; registra.html does not
 
   var TERMS = "Inviando, il suono va in onda su 97.3 così com’è e resta nell’archivio della radio. " +
     "Firma, note e contatti servono solo a citarti e, se lo chiedi, a ricontattarti: non li pubblichiamo altrove e non li cediamo. " +
@@ -60,7 +60,7 @@
       if (!OPEN) { S.setStatus(st, "err", "L’invio non è ancora aperto."); return; }
       var f = {};
       new FormData(form).forEach(function (v, k) { if (k !== "file" && k !== "diritti") f[k] = String(v).trim(); });
-      if (!files.length && !f.link) { S.setStatus(st, "err", kind === "album" ? "Carica le tracce o incolla un link." : "Scegli un file o incolla un link."); return; }
+      if (!files.length && !f.link) { S.setStatus(st, "err", "Scegli uno o più file, o incolla un link."); return; }
       if (f.link && !/^https?:\/\/\S+\.\S+/.test(f.link)) { S.setStatus(st, "err", "Il link non sembra un indirizzo web (deve iniziare con https://)."); return; }
       var missing = Array.prototype.filter.call(form.querySelectorAll("[required]"), function (el) { return !el.value.trim(); });
       if (missing.length) {
@@ -95,9 +95,7 @@
       chain.then(function () {
         S.bar(br, 1);
         var n = files.length;
-        S.setStatus(st, "ok", kind === "album"
-          ? "Ricevuto" + (n ? " (" + n + (n === 1 ? " traccia" : " tracce") + ")" : "") + ". Grazie: andrà in onda nelle fasce dei contributi."
-          : "Ricevuto" + (n > 1 ? " (" + n + " file)" : "") + ". Grazie: andrà in onda nelle fasce dei contributi.");
+        S.setStatus(st, "ok", "Ricevuto" + (n > 1 ? " (" + n + " file)" : "") + ". Grazie: andrà in onda su 97.3.");
         form.reset(); files = []; sent = []; sub = null; showFiles(); hint.hidden = true;
       }, function (err) {
         S.bar(br, null);
@@ -111,7 +109,7 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     if (location.hash === "#registra") { location.replace("registra.html"); return; }   // old links and QR codes
-    if (location.hash === "#suono") history.replaceState(null, "", "#campo");          // the old 01 option
+    if (/^#(suono|album|campo)$/.test(location.hash)) history.replaceState(null, "", "#invia");   // older links
     document.querySelectorAll("[data-terms]").forEach(function (el) {
       el.textContent = TERMS;
       var a = document.createElement("a"); a.href = "privacy.html"; a.textContent = "Informativa privacy"; el.appendChild(a);

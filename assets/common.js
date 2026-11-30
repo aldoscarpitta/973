@@ -46,9 +46,10 @@
   function slotIndex(ms) { var i = Math.floor((ms - START) / HOUR); return i >= 0 && i < N ? i : -1; }
   function slotStart(i) { return START + i * HOUR; }
   function cat(key) { return CATS[key] || CATS.other; }
+  /* public text of an hour: only the public title from the console; categories stay private. */
   function slotText(i) {
     var s = P.slots[i]; if (!s) return "";
-    return cat(s.c).it + (s.title ? " — " + s.title : "");
+    return s.title ? s.title + (s.credits ? " · " + s.credits : "") : "?";
   }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 

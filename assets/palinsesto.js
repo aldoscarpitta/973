@@ -1,4 +1,6 @@
-/* 97.3 — palinsesto grid: hours down (06:00 → 05:00), broadcast days across. */
+/* 97.3 — palinsesto grid: hours down (06:00 → 05:00), broadcast days across.
+ * Public view: only the PUBLIC title (and credits) set in the grid console; an hour without one shows "?".
+ * Categories and modes in data/palinsesto.js are for the console only and are never shown here. */
 (function () {
   "use strict";
   var R = window.R973, P = R.P, HOUR = R.HOUR;
@@ -6,7 +8,7 @@
   var DAY0 = R.START - 12 * HOUR;                  // 5 Dec 06:00, start of broadcast day 1
   var LONG_WD = { lun: "lunedi", mar: "martedi", mer: "mercoledi", gio: "giovedi", ven: "venerdi", sab: "sabato", dom: "domenica" };
   var $ = function (id) { return document.getElementById(id); };
-  var grid, wrap, cells = [], hay = [], hits = [], hitPos = -1, selCat = null;
+  var grid, wrap, cells = [], hay = [], hits = [], hitPos = -1;
 
   function idx(d, r) { var i = d * 24 + r - 12; return i >= 0 && i < R.N ? i : -1; }
 
@@ -25,19 +27,18 @@
       for (d = 0; d < DAYS; d++) {
         var i = idx(d, r);
         if (i < 0) { body += "<td class='off' aria-label='nessuna trasmissione'>—</td>"; continue; }
-        var s = P.slots[i], c = R.cat(s.c);
-        body += "<td data-i='" + i + "' style='--c:" + c.bg + ";--fg:" + c.fg + "'><span class='c'>" + esc(c.it) + "</span>" +
-          (s.title ? "<span class='tt'>" + esc(s.title) + "</span>" : "") +
-          (s.m === "premiere" ? "<span class='m'>prima</span>" : "") + "</td>";
+        var s = P.slots[i];
+        body += s.title
+          ? "<td data-i='" + i + "' class='t'><span class='c'>" + esc(s.title) + "</span>" + (s.credits ? "<span class='tt'>" + esc(s.credits) + "</span>" : "") + "</td>"
+          : "<td data-i='" + i + "' class='q' aria-label='da scoprire'><span class='c'>?</span></td>";
       }
       body += "</tr>";
     }
     grid.innerHTML = thead + body + "</tbody>";
     grid.querySelectorAll("td[data-i]").forEach(function (td) {
       var i = +td.dataset.i; cells[i] = td;
-      var s = P.slots[i], c = R.cat(s.c), ms = R.slotStart(i), p = R.parts(ms);
-      hay[i] = R.norm([c.it, c.kw, s.title, s.credits, R.MODES[s.m] || "", LONG_WD[p.weekday] || p.weekday,
-        p.day + " dicembre", "ore " + p.hour].join(" "));
+      var s = P.slots[i], ms = R.slotStart(i), p = R.parts(ms);
+      hay[i] = s.title ? R.norm([s.title, s.credits, LONG_WD[p.weekday] || p.weekday, p.day + " dicembre", "ore " + p.hour].join(" ")) : "";
     });
     grid.addEventListener("click", function (e) {
       var td = e.target.closest("td[data-i]"); if (td) show(+td.dataset.i, null);
@@ -47,12 +48,10 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return "&#" + ch.charCodeAt(0) + ";"; }); }
 
   function describe(i, askedMs) {
-    var s = P.slots[i], c = R.cat(s.c), ms = R.slotStart(i);
+    var s = P.slots[i], ms = R.slotStart(i);
     var head = askedMs ? R.dayLabel(askedMs) + ", " + R.hm(askedMs) : R.dayLabel(ms) + ", " + R.hm(ms) + "–" + R.hm(ms + HOUR);
-    var out = "<span class='din'>" + esc(head) + "</span> &nbsp;→&nbsp; " + esc(c.it);
-    if (s.title) out += " — " + esc(s.title);
-    if (s.credits) out += " · " + esc(s.credits);
-    if (s.m && R.MODES[s.m]) out += " <span class='mut'>(" + R.MODES[s.m] + ")</span>";
+    var out = "<span class='din'>" + esc(head) + "</span> &nbsp;→&nbsp; " + (s.title ? esc(s.title) : "?");
+    if (s.title && s.credits) out += " · " + esc(s.credits);
     if (askedMs) out += " <span class='mut'>· fascia " + R.hm(ms) + "–" + R.hm(ms + HOUR) + "</span>";
     return out;
   }
@@ -78,11 +77,10 @@
   function search() {
     var q = R.norm($("q").value).trim(), toks = q ? q.split(/\s+/) : [];
     hits = []; hitPos = -1;
-    var on = toks.length || selCat;
+    var on = toks.length;
     grid.classList.toggle("searching", !!on);
     cells.forEach(function (td, i) {
-      var s = P.slots[i];
-      var ok = on && (!selCat || s.c === selCat) && toks.every(function (t) { return hay[i].indexOf(t) >= 0; });
+      var ok = on && hay[i] && toks.every(function (t) { return hay[i].indexOf(t) >= 0; });
       td.classList.toggle("hit", !!ok);
       if (ok) hits.push(i);
     });
@@ -100,22 +98,6 @@
     hitPos = (hitPos + 1) % hits.length;
     show(hits[hitPos], null, true);
     $("readout").innerHTML += " <span class='mut'>· " + (hitPos + 1) + " di " + hits.length + "</span>";
-  }
-
-  function legend() {
-    var ul = $("legend"), keys = ["contrib", "dj", "music", "choirs", "interviews", "field", "bagnore"];
-    keys.forEach(function (k) {
-      var c = R.cat(k), li = document.createElement("li"), b = document.createElement("button");
-      b.type = "button"; b.textContent = c.it; b.style.setProperty("--c", c.bg); b.style.setProperty("--fg", c.fg);
-      b.setAttribute("aria-pressed", "false");
-      b.addEventListener("click", function () {
-        selCat = selCat === k ? null : k;
-        ul.querySelectorAll("button").forEach(function (x) { x.classList.remove("sel"); x.setAttribute("aria-pressed", "false"); });
-        if (selCat) { b.classList.add("sel"); b.setAttribute("aria-pressed", "true"); }
-        search();
-      });
-      li.appendChild(b); ul.appendChild(li);
-    });
   }
 
   /* ---- what plays at a given time ---- */
@@ -163,7 +145,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    build(); legend(); days(); marks();
+    build(); days(); marks();
     $("q").addEventListener("input", search);
     $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); nextHit(); } });
     $("qnext").addEventListener("click", nextHit);

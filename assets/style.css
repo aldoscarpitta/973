@@ -291,6 +291,10 @@ table.grid { border-collapse: separate; border-spacing: 0; font-size: .82rem; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .grid td .m { position: absolute; right: .35rem; bottom: .25rem; font-family: var(--din); font-weight: 700; font-size: .62rem;
   letter-spacing: .05em; text-transform: uppercase; opacity: .8; }
+.grid td.t { --c: var(--magma); --fg: #1a0503; }
+.grid td.t .c { font-size: .9rem; }
+.grid td.q { --c: #3a0e07; --fg: var(--ember); text-align: center; vertical-align: middle; }
+.grid td.q .c { font-size: 1.15rem; opacity: .85; }
 .grid td.off { background: var(--black); color: var(--ash); cursor: default; }
 .grid td:hover:not(.off) { filter: brightness(1.18); }
 .grid td.now { box-shadow: inset 0 0 0 2px var(--glow); }
