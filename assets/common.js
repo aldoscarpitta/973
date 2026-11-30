@@ -101,7 +101,6 @@
     cat: cat, slotText: slotText, norm: norm, render: render };
 
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("[data-radio-name]").forEach(function (el) { el.textContent = C.RADIO_NAME || "Radio Tages"; });
     poll();
     setInterval(poll, (C.NOW_POLL_S || 30) * 1000);
     setInterval(render, 20e3);

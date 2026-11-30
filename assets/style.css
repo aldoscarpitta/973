@@ -31,6 +31,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { background: var(--black); }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
@@ -89,8 +90,6 @@ a { color: inherit; }
 .name { margin: .9em 0 0; font-family: var(--din); font-weight: 700; color: var(--lava);
   font-size: clamp(1.4rem, 2.4vw, 2.2rem); letter-spacing: .02em; line-height: 1.1; }
 .name sup { font-size: .55em; color: var(--glow); vertical-align: .9em; margin-left: .05em; }
-.tages { margin: .6em 0 0; max-width: 34em; color: var(--text-2); font-size: clamp(.9rem, 1.05vw, 1.02rem); line-height: 1.45; }
-.tages b { color: var(--glow); font-weight: 400; }
 .home > nav { grid-column: 2; grid-row: 1; align-self: start; text-align: right;
   font-size: clamp(1.25rem, 2.1vw, 1.9rem); line-height: 1.35; }
 .now { grid-column: 2; grid-row: 2; align-self: end; text-align: right; max-width: 24rem; }
@@ -121,7 +120,7 @@ a { color: inherit; }
   line-height: .95; margin: .4em 0 .35em; letter-spacing: -.02em; }
 .lede { max-width: 40em; color: var(--text); font-size: clamp(1rem, 1.3vw, 1.15rem); }
 
-/* ---- about ---- */
+/* ---- progetto ---- */
 .abstract { max-width: 34em; font-size: clamp(1.15rem, 1.9vw, 1.6rem); line-height: 1.5; color: var(--text); font-weight: 300; }
 .abstract p { margin: 0 0 1em; }
 .abstract p:first-child::first-line { color: var(--glow); }
@@ -182,6 +181,38 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .bar > i { display: block; height: 100%; width: 0; background: var(--magma); transition: width .2s; }
 .bar[hidden] { display: none; }
 
+/* contribuisci v3: one list, "registra ora" on its own page */
+.options.single { max-width: 52rem; margin-top: 2rem; }
+.opt.go > a { display: flex; align-items: baseline; gap: 1rem; padding: 1.05rem 0; text-decoration: none; font-family: var(--din); font-weight: 700;
+  color: var(--magma); font-size: clamp(1.35rem, 2.6vw, 2.15rem); line-height: 1.1; }
+.opt.go > a .n { font-size: .5em; color: var(--ember); min-width: 1.8em; }
+.opt.go > a .dot { width: .42em; height: .42em; margin: 0 0 0 .1em; align-self: center; }
+.opt.go > a .arr { margin-left: auto; font-size: .7em; color: var(--lava); }
+.opt.go > a:hover { color: var(--glow); }
+.terms { margin-top: 2.6rem; border-top: 1px solid var(--line); padding-top: 1rem; max-width: 52em; }
+.terms a, .recnote a { color: var(--text-2); }
+
+/* registra.html: the button alone, like the old add-a-sound page */
+.solo { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.solo main.rec { position: static; flex: 1; justify-content: center; padding: 1rem var(--pad) calc(var(--pad) * 1.5); }
+.solo .rec h1 { font-family: var(--din); font-weight: 700; color: var(--lava); font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 0; line-height: 1; }
+.solo .rec .sub { color: var(--text-2); margin: .5rem 0 1.8rem; max-width: 24rem; }
+.solo .recbtn { width: min(72vw, 19rem); }
+.solo .closed { max-width: 21rem; text-align: left; }
+.recsign { margin-top: 1.4rem; width: 100%; max-width: 21rem; text-align: left; }
+.recnote { text-align: left; max-width: 21rem; width: 100%; }
+
+/* privacy */
+.legal { max-width: 44rem; }
+.legal h2 { font-family: var(--din); font-weight: 700; color: var(--lava); font-size: 1.15rem; letter-spacing: .02em; margin: 1.8rem 0 .4rem; }
+.legal p, .legal li { color: var(--text); }
+.legal ul { padding-left: 1.2rem; }
+
+/* reclami */
+.box { margin-top: 3rem; border-top: 1px solid var(--line-hi); padding-top: 1.2rem; max-width: 44rem; }
+.box h2 { font-family: var(--din); font-weight: 700; color: var(--lava); font-size: clamp(1.45rem, 2.6vw, 2.15rem); margin: 0 0 .5rem; line-height: 1.1; }
+.box .row { margin-top: .9rem; }
+
 /* record now */
 .rec { position: sticky; top: 2rem; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: .4rem; }
 .rec h2 { font-family: var(--din); font-weight: 700; color: var(--lava); font-size: clamp(1.35rem, 2.6vw, 2.15rem); margin: 0 0 1.4rem; line-height: 1.1; }
@@ -207,7 +238,7 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
   color: var(--magma); display: grid; place-items: center; cursor: pointer; transition: background .2s, color .2s; }
 .sendbtn svg { width: 1.9rem; height: 1.9rem; transform: translateX(-1px); }
 .sendbtn:hover:not(:disabled) { background: var(--magma); color: var(--black); }
-.sendbtn:disabled { border-color: var(--ash); color: #5f2519; cursor: not-allowed; }
+.sendbtn:disabled { border-color: var(--line); color: #7a2e1f; cursor: not-allowed; }
 .sendlbl { font-family: var(--din); font-weight: 700; color: var(--ember); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; margin-top: .45rem; }
 .rec .status { text-align: center; }
 .closed { border: 1px solid var(--line-hi); color: var(--text); padding: .8rem 1rem; margin: 1.2rem 0 0; max-width: 44em; font-size: .95rem; }

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>registra ora — 97.3</title>
+<meta name="description" content="Registra un suono con il telefono e affidalo alla torre: va in onda su 97.3 FM.">
+<meta name="author" content="Aldo Scarpitta">
+<meta name="theme-color" content="#070302">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="config.js"></script>
+<script src="data/palinsesto.js"></script>
+<script src="assets/common.js" defer></script>
+<script src="assets/send.js" defer></script>
+<script src="assets/registra.js" defer></script>
+</head>
+<body class="solo">
+<div class="ground" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="97.3, home">97.3</a>
+  <nav aria-label="menu"><ul class="menu">
+    <li><a href="contribuisci.html">contribuisci</a></li>
+    <li><a href="palinsesto.html">palinsesto</a></li>
+    <li><a href="progetto.html">progetto</a></li>
+  </ul></nav>
+</header>
+
+<main class="rec" id="registra">
+  <h1>registra ora</h1>
+  <p class="sub">Un suono, una voce, quello che hai intorno. Va in onda sulla torre.</p>
+  <button type="button" class="recbtn" id="recbtn" aria-pressed="false"><span class="halo"></span><span class="lbl" id="reclbl">tocca per<br>registrare</span></button>
+  <button type="button" class="sendbtn" id="recsend" disabled aria-label="invia la registrazione">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2l7.4 2.9 2.9 7.4z"/><path d="m10.2 13.1 5.3-5.3"/></svg>
+  </button>
+  <span class="sendlbl">invia</span>
+  <div class="bar" id="recbar" hidden><i></i></div>
+  <p class="status" id="recstatus" role="status"></p>
+  <p class="closed" id="closed" hidden>L’invio non è ancora aperto: apre prima del 5 dicembre. Puoi già registrare e riascoltare.</p>
+  <div class="take" id="take" hidden>
+    <audio id="takeaudio" controls preload="metadata"></audio>
+    <button type="button" class="redo" id="redo">cancella e registra di nuovo</button>
+  </div>
+  <label class="f recsign"><span>firma <i>(facoltativo)</i></span><input type="text" id="recname" maxlength="80" placeholder="un nome, un luogo, un titolo…"></label>
+  <p class="small recnote">Se registri altre persone, chiedi prima se sono d’accordo. Quello che invii va in onda così com’è e resta nell’archivio della radio. <a href="privacy.html">Informativa privacy</a></p>
+  <p class="small recnote"><a href="contribuisci.html">Hai già un file o un album? Invialo da qui.</a></p>
+</main>
+</body>
+</html>

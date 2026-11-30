@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>contribuisci — 97.3</title>
 <meta name="description" content="Affida un suono alla torre di Arcidosso: va in onda su 97.3 FM.">
+<meta name="author" content="Aldo Scarpitta">
 <meta name="theme-color" content="#070302">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script src="config.js"></script>
 <script src="data/palinsesto.js"></script>
 <script src="assets/common.js" defer></script>
+<script src="assets/send.js" defer></script>
 <script src="assets/contribuisci.js" defer></script>
 </head>
 <body>
@@ -21,7 +23,7 @@
   <nav aria-label="menu"><ul class="menu">
     <li><a href="contribuisci.html" aria-current="page">contribuisci</a></li>
     <li><a href="palinsesto.html">palinsesto</a></li>
-    <li><a href="about.html">about</a></li>
+    <li><a href="progetto.html">progetto</a></li>
   </ul></nav>
   <p class="now-mini"><span class="dot" data-now-dot></span><span class="din" data-now-label></span> &nbsp; <span data-now-file></span></p>
 </header>
@@ -29,105 +31,70 @@
 <main class="page">
   <h1>contribuisci</h1>
   <p class="lede">La torre trasmette quello che il territorio le affida. Quello che invii va in onda così com’è, senza selezione, nelle fasce dei <a href="palinsesto.html?q=contributi">contributi</a>, e resta nell’archivio della radio.</p>
-  <p class="closed" id="closed" hidden>L’invio non è ancora aperto: apre prima del 5 dicembre. Puoi già registrare e riascoltare.</p>
+  <p class="closed" id="closed" hidden>L’invio non è ancora aperto: apre prima del 5 dicembre.</p>
 
-  <div class="contrib">
-    <div class="options">
+  <div class="options single">
 
-      <section class="opt" id="suono">
-        <button type="button" aria-expanded="false" aria-controls="p-suono"><span class="n">01</span>affida un suono<span class="arr">→</span></button>
-        <div class="panel" id="p-suono" hidden>
-          <p class="hint">Un suono che hai registrato: un luogo, una voce, una cosa che vibra. Qualsiasi formato audio, fino a <span data-maxmb>25</span> MB.</p>
-          <form data-kind="suono" novalidate>
-            <label class="drop"><input type="file" name="file" accept="audio/*,video/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf,.amr,.3gp,.webm,.mkv"><span><b>scegli un file</b> o trascinalo qui</span></label>
-            <ul class="files"></ul>
-            <div class="row">
-              <label class="f"><span>titolo <i>(facoltativo)</i></span><input type="text" name="titolo" maxlength="120"></label>
-              <label class="f"><span>nome o pseudonimo <i>(facoltativo)</i></span><input type="text" name="nome" maxlength="80"></label>
-              <label class="f"><span>dove <i>(facoltativo)</i></span><input type="text" name="luogo" maxlength="120"></label>
-            </div>
-            <label class="f" style="margin-top:.9rem"><span>note <i>(facoltativo)</i></span><textarea name="note" maxlength="1500"></textarea></label>
-            <label class="consent"><input type="checkbox" name="consenso" required><span data-consent></span></label>
-            <p class="small" data-privacy></p>
-            <button class="btn" type="submit">invia</button>
-            <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
-          </form>
-        </div>
-      </section>
-
-      <section class="opt" id="album">
-        <button type="button" aria-expanded="false" aria-controls="p-album"><span class="n">02</span>invia un album<span class="arr">→</span></button>
-        <div class="panel" id="p-album" hidden>
-          <p class="hint">Per chi fa musica: un album, un EP, una sessione. Carica le tracce (fino a <span data-maxmb>25</span> MB ciascuna) oppure incolla un link per scaricarle (WeTransfer, Drive, Dropbox…). Ti contattiamo per i dettagli.</p>
-          <form data-kind="album" novalidate>
-            <div class="row">
-              <label class="f"><span>artista o gruppo</span><input type="text" name="artista" maxlength="120" required></label>
-              <label class="f"><span>titolo</span><input type="text" name="titolo" maxlength="160" required></label>
-              <label class="f"><span>anno <i>(facoltativo)</i></span><input type="text" name="anno" maxlength="10" inputmode="numeric"></label>
-            </div>
-            <label class="drop" style="margin-top:.9rem"><input type="file" name="file" multiple accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf"><span><b>scegli le tracce</b> o trascinale qui</span></label>
-            <ul class="files"></ul>
-            <div class="row">
-              <label class="f"><span>oppure un link <i>(facoltativo se carichi le tracce)</i></span><input type="url" name="link" maxlength="500" placeholder="https://"></label>
-              <label class="f"><span>email</span><input type="email" name="email" maxlength="160" required autocomplete="email"></label>
-            </div>
-            <label class="f" style="margin-top:.9rem"><span>note <i>(facoltativo: crediti, scaletta, cosa preferisci che vada in onda)</i></span><textarea name="note" maxlength="2000"></textarea></label>
-            <label class="consent"><input type="checkbox" name="consenso" required><span data-consent="album"></span></label>
-            <p class="small" data-privacy></p>
-            <button class="btn" type="submit">invia</button>
-            <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
-          </form>
-        </div>
-      </section>
-
-      <section class="opt" id="campo">
-        <button type="button" aria-expanded="false" aria-controls="p-campo"><span class="n">03</span>invia una registrazione sul campo<span class="arr">→</span></button>
-        <div class="panel" id="p-campo" hidden>
-          <p class="hint">Una registrazione fatta sul territorio. Dicci dove e, se puoi, a che ora: la mettiamo in onda vicino all’ora in cui è stata fatta. File fino a <span data-maxmb>25</span> MB, oppure un link per quelli più grandi.</p>
-          <form data-kind="campo" novalidate>
-            <label class="drop"><input type="file" name="file" accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf,.amr,.3gp,.webm"><span><b>scegli un file</b> o trascinalo qui</span></label>
-            <ul class="files"></ul>
-            <div class="row">
-              <label class="f"><span>oppure un link <i>(per file grandi)</i></span><input type="url" name="link" maxlength="500" placeholder="https://"></label>
-              <label class="f"><span>dove</span><input type="text" name="luogo" maxlength="160" required placeholder="es. un castagneto sopra Arcidosso"></label>
-            </div>
-            <div class="row" style="margin-top:.9rem">
-              <label class="f"><span>giorno <i>(facoltativo)</i></span><input type="date" name="data"></label>
-              <label class="f"><span>ora <i>(facoltativo)</i></span><input type="time" name="ora"></label>
-              <label class="f"><span>con cosa <i>(facoltativo)</i></span><input type="text" name="attrezzatura" maxlength="120" placeholder="telefono, registratore, microfoni…"></label>
-            </div>
-            <div class="row" style="margin-top:.9rem">
-              <label class="f"><span>nome o pseudonimo <i>(facoltativo)</i></span><input type="text" name="nome" maxlength="80"></label>
-              <label class="f"><span>email <i>(facoltativo)</i></span><input type="email" name="email" maxlength="160" autocomplete="email"></label>
-            </div>
-            <label class="f" style="margin-top:.9rem"><span>cosa si sente <i>(facoltativo)</i></span><textarea name="note" maxlength="1500"></textarea></label>
-            <label class="consent"><input type="checkbox" name="consenso" required><span data-consent></span></label>
-            <p class="small" data-privacy></p>
-            <button class="btn" type="submit">invia</button>
-            <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
-          </form>
-        </div>
-      </section>
-    </div>
-
-    <section class="rec" id="registra" aria-label="registra ora">
-      <h2>registra ora</h2>
-      <button type="button" class="recbtn" id="recbtn" aria-pressed="false"><span class="halo"></span><span class="lbl" id="reclbl">tocca per<br>registrare</span></button>
-      <button type="button" class="sendbtn" id="recsend" disabled aria-label="invia la registrazione">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2l7.4 2.9 2.9 7.4z"/><path d="m10.2 13.1 5.3-5.3"/></svg>
-      </button>
-      <span class="sendlbl">invia</span>
-      <div class="bar" id="recbar" hidden><i></i></div>
-      <p class="status" id="recstatus" role="status"></p>
-      <div class="take" id="take" hidden>
-        <audio id="takeaudio" controls preload="metadata"></audio>
-        <button type="button" class="redo" id="redo">cancella e registra di nuovo</button>
+    <section class="opt" id="album">
+      <button type="button" aria-expanded="false" aria-controls="p-album"><span class="n">01</span>invia un album<span class="arr">→</span></button>
+      <div class="panel" id="p-album" hidden>
+        <p class="hint">Per chi fa musica: un album, un EP, una sessione, un brano. Carica le tracce (fino a <span data-maxmb>25</span> MB ciascuna) oppure incolla un link per scaricarle.</p>
+        <form data-kind="album" novalidate>
+          <div class="row">
+            <label class="f"><span>artista o gruppo</span><input type="text" name="artista" maxlength="120" required></label>
+            <label class="f"><span>titolo <i>(facoltativo)</i></span><input type="text" name="titolo" maxlength="160"></label>
+            <label class="f"><span>anno <i>(facoltativo)</i></span><input type="text" name="anno" maxlength="10" inputmode="numeric"></label>
+          </div>
+          <label class="drop" style="margin-top:.9rem"><input type="file" name="file" multiple accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf"><span><b>scegli le tracce</b> o trascinale qui</span></label>
+          <ul class="files"></ul>
+          <div class="row">
+            <label class="f"><span>oppure un link <i>(Google Drive, WeTransfer, Dropbox…)</i></span><input type="url" name="link" maxlength="500" placeholder="https://"></label>
+            <label class="f"><span>contatto <i>(facoltativo: email o telefono)</i></span><input type="text" name="contatto" maxlength="160"></label>
+          </div>
+          <p class="small drivehint" hidden>Su Google Drive imposta la condivisione su “Chiunque abbia il link”, altrimenti non riusciamo ad aprirlo.</p>
+          <label class="f" style="margin-top:.9rem"><span>note <i>(facoltativo: crediti, scaletta, cosa preferisci che vada in onda)</i></span><textarea name="note" maxlength="2000"></textarea></label>
+          <label class="consent"><input type="checkbox" name="diritti"><span>Ho i diritti su questa musica, o il permesso di chi li ha, e accetto che vada in onda su 97.3 e resti nell’archivio della radio.</span></label>
+          <button class="btn" type="submit">invia</button>
+          <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
+        </form>
       </div>
-      <label class="f" style="margin-top:1.1rem;width:100%;max-width:19rem;text-align:left"><span>firma <i>(facoltativo)</i></span><input type="text" id="recname" maxlength="80" placeholder="nome, luogo, titolo…"></label>
-      <label class="consent"><input type="checkbox" id="recconsent"><span data-consent></span></label>
-      <p class="small" data-privacy style="text-align:left;max-width:19rem;margin-top:1rem"></p>
+    </section>
+
+    <section class="opt" id="campo">
+      <button type="button" aria-expanded="false" aria-controls="p-campo"><span class="n">02</span>invia una registrazione sul campo<span class="arr">→</span></button>
+      <div class="panel" id="p-campo" hidden>
+        <p class="hint">Un luogo, una voce, un racconto, un suono registrato col telefono o con un registratore. Dicci dove e, se puoi, a che ora: la mettiamo in onda vicino all’ora in cui è stata fatta. File fino a <span data-maxmb>25</span> MB, oppure un link per quelli più grandi.</p>
+        <form data-kind="campo" novalidate>
+          <label class="drop"><input type="file" name="file" multiple accept="audio/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf,.amr,.3gp,.webm"><span><b>scegli un file</b> o trascinalo qui</span></label>
+          <ul class="files"></ul>
+          <div class="row">
+            <label class="f"><span>oppure un link <i>(Google Drive, WeTransfer, Dropbox…)</i></span><input type="url" name="link" maxlength="500" placeholder="https://"></label>
+            <label class="f"><span>dove</span><input type="text" name="luogo" maxlength="160" required placeholder="es. un castagneto sopra Arcidosso"></label>
+          </div>
+          <p class="small drivehint" hidden>Su Google Drive imposta la condivisione su “Chiunque abbia il link”, altrimenti non riusciamo ad aprirlo.</p>
+          <div class="row" style="margin-top:.9rem">
+            <label class="f"><span>giorno <i>(facoltativo)</i></span><input type="date" name="data"></label>
+            <label class="f"><span>ora <i>(facoltativo)</i></span><input type="time" name="ora"></label>
+            <label class="f"><span>con cosa <i>(facoltativo)</i></span><input type="text" name="attrezzatura" maxlength="120" placeholder="telefono, registratore, microfoni…"></label>
+          </div>
+          <div class="row" style="margin-top:.9rem">
+            <label class="f"><span>firma <i>(facoltativo)</i></span><input type="text" name="firma" maxlength="80" placeholder="come vuoi essere citato"></label>
+            <label class="f"><span>contatto <i>(facoltativo)</i></span><input type="text" name="contatto" maxlength="160" placeholder="email o telefono"></label>
+          </div>
+          <label class="f" style="margin-top:.9rem"><span>cosa si sente <i>(facoltativo)</i></span><textarea name="note" maxlength="1500"></textarea></label>
+          <label class="consent"><input type="checkbox" name="diritti"><span>La registrazione è mia, o ho il permesso di chi l’ha fatta, e accetto che vada in onda su 97.3 e resti nell’archivio della radio.</span></label>
+          <button class="btn" type="submit">invia</button>
+          <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="opt go">
+      <a href="registra.html"><span class="n">03</span>registra ora<span class="dot"></span><span class="arr">→</span></a>
     </section>
   </div>
+
+  <p class="small terms" data-terms></p>
 </main>
 </body>
 </html>

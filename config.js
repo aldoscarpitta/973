@@ -14,7 +14,5 @@ window.R973_CONFIG = {
   NOW_POLL_S: 60,
   DEPLOY: "radio",          // drop box room (Drive subfolder) the tower collector empties
   MAX_MB: 25,               // per file; must not exceed MAX_MB in the Apps Script
-  RECORD_MAX_S: 300,        // "registra ora" stops by itself after 5 minutes
-  CONTACT_EMAIL: "",        // shown in the privacy note if set (to withdraw a contribution)
-  RADIO_NAME: "Radio Tages" // placeholder name
+  RECORD_MAX_S: 300         // "registra ora" stops by itself after 5 minutes
 };
