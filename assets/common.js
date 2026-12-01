@@ -51,6 +51,43 @@
     var s = P.slots[i]; if (!s) return "";
     return s.title ? s.title + (s.credits ? " · " + s.credits : "") : "?";
   }
+
+  /* ---- programme blocks: what airs, with its real start and length ----
+   * Exact: P.blocks = [{a: minutes from P.start, d: minutes, title?, credits?}] written by the tower (planned).
+   * Until the tower writes them, they are rebuilt from the hourly slots: consecutive hours with the same public title
+   * (or, without a title, the same console category) become one block. The category only draws the boundary; it is
+   * never shown. */
+  var EXACT = Array.isArray(P.blocks) && P.blocks.length > 0;
+  var BLOCKS = (function () {
+    var out = [];
+    if (EXACT) {
+      P.blocks.forEach(function (b) {
+        var s0 = START + Math.round(+b.a || 0) * 60e3, e0 = s0 + Math.round(+b.d || 0) * 60e3;
+        if (e0 > s0) out.push({ s: s0, e: e0, title: b.title || "", credits: b.credits || "" });
+      });
+      out.sort(function (x, y) { return x.s - y.s; });
+      return out;
+    }
+    var cur = null;
+    P.slots.forEach(function (sl, i) {
+      var key = sl.title ? "t|" + sl.title + "|" + (sl.credits || "") : "c|" + (sl.c || "");
+      var st = START + i * HOUR;
+      if (cur && cur.key === key && cur.e === st) cur.e = st + HOUR;
+      else { cur = { key: key, s: st, e: st + HOUR, title: sl.title || "", credits: sl.credits || "" }; out.push(cur); }
+    });
+    return out;
+  })();
+  function blockAt(ms) {
+    for (var lo = 0, hi = BLOCKS.length - 1; lo <= hi;) {
+      var mid = (lo + hi) >> 1, b = BLOCKS[mid];
+      if (ms < b.s) hi = mid - 1; else if (ms >= b.e) lo = mid + 1; else return mid;
+    }
+    return -1;
+  }
+  function blockText(k) {
+    var b = BLOCKS[k]; if (!b) return "";
+    return b.title ? b.title + (b.credits ? " · " + b.credits : "") : "?";
+  }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
   /* ---- now playing: tower report if fresh, otherwise the palinsesto ---- */
@@ -69,7 +106,7 @@
       file = basename(tower.now.file) || tower.now.title || "—";
     } else if (i >= 0) {
       label = "in onda ora su 97.3 · Arcidosso (GR)";
-      file = slotText(i); fromGrid = true;
+      file = blockText(blockAt(t)); fromGrid = true;
     } else if (t < START) {
       label = "dal 5 dicembre, ore 18:00 su 97.3 · Arcidosso (GR)";
       file = "";
@@ -99,7 +136,8 @@
 
   window.R973 = { C: C, P: P, CATS: CATS, MODES: MODES, HOUR: HOUR, START: START, END: END, N: N,
     parts: parts, dayLabel: dayLabel, hm: hm, romeToMs: romeToMs, slotIndex: slotIndex, slotStart: slotStart,
-    cat: cat, slotText: slotText, norm: norm, render: render };
+    cat: cat, slotText: slotText, norm: norm, render: render,
+    BLOCKS: BLOCKS, EXACT: EXACT, blockAt: blockAt, blockText: blockText };
 
   document.addEventListener("DOMContentLoaded", function () {
     poll();
