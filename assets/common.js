@@ -66,7 +66,13 @@
         if (e0 > s0) out.push({ s: s0, e: e0, title: b.title || "", credits: b.credits || "" });
       });
       out.sort(function (x, y) { return x.s - y.s; });
-      return out;
+      // adjacent blocks with the same public title + credits are one programme (untitled ones stay separate)
+      return out.reduce(function (acc, b) {
+        var last = acc[acc.length - 1];
+        if (last && b.title && last.title === b.title && last.credits === b.credits && last.e === b.s) last.e = b.e;
+        else acc.push(b);
+        return acc;
+      }, []);
     }
     var cur = null;
     P.slots.forEach(function (sl, i) {

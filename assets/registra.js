@@ -113,7 +113,7 @@
             sent_at: new Date().toISOString(), page: "radio973-web-2" }) });
       }).then(function () {
         sent = true; bar(br, 1);
-        setStatus(st, "ok", "Ricevuto. Grazie: andrà in onda su 97.3.");
+        setStatus(st, "ok", "Ricevuto. Grazie: andrà in onda nelle ore dei contributi.");
         lbl.innerHTML = "inviato<span class='t'>✓</span>";
       }, function (err) {
         bar(br, null);

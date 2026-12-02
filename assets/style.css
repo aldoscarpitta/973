@@ -315,6 +315,19 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
   text-transform: uppercase; letter-spacing: .06em; background: var(--glow); color: var(--black); padding: 0 .25rem; }
 @keyframes flash { 0% { filter: brightness(2); } 100% { filter: none; } }
 .pal .now-mini { display: block; }
+.readrow { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.readrow .readout { flex: 1; }
+.suggbtn { appearance: none; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text-2); font: inherit;
+  font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+.suggbtn:hover { color: var(--glow); }
+dialog.sugg { width: min(30rem, calc(100vw - 2rem)); background: var(--crust); color: var(--text); border: 1px solid var(--line-hi);
+  padding: 1.4rem 1.4rem 1rem; }
+dialog.sugg::backdrop { background: rgba(7, 3, 2, .78); }
+dialog.sugg h2 { font-family: var(--din); font-weight: 700; color: var(--lava); font-size: 1.5rem; margin: 0 0 .5rem; line-height: 1.1; }
+dialog.sugg .ref { color: var(--glow); }
+dialog.sugg .x { position: absolute; top: .4rem; right: .6rem; appearance: none; background: none; border: 0; color: var(--text-2);
+  font-size: 1.6rem; line-height: 1; cursor: pointer; }
+dialog.sugg .x:hover { color: var(--glow); }
 
 @media (max-width: 720px) {
   .controls { grid-template-columns: 1fr; }

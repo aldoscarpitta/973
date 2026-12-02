@@ -12,6 +12,7 @@
 <script src="data/palinsesto.js"></script>
 <script src="assets/common.js" defer></script>
 <script src="assets/palinsesto.js" defer></script>
+<script src="assets/reclami.js" defer></script>
 </head>
 <body class="pal">
 <div class="ground" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
@@ -44,11 +45,28 @@
       </span>
     </div>
   </div>
-  <p class="readout" id="readout" aria-live="polite"></p>
+  <div class="readrow">
+    <p class="readout" id="readout" aria-live="polite"></p>
+    <button type="button" class="suggbtn" id="suggopen">suggerisci un cambiamento</button>
+  </div>
 </section>
 
 <div class="gridwrap" id="wrap" tabindex="0" aria-label="griglia del palinsesto: ore in verticale, giornate in orizzontale">
   <div class="tl" id="grid"></div>
 </div>
+<dialog class="sugg" id="sugg" aria-labelledby="h-sugg">
+  <form id="suggform" novalidate>
+    <button type="button" class="x" aria-label="chiudi">×</button>
+    <h2 id="h-sugg">suggerisci un cambiamento</h2>
+    <p class="small">Un programma da spostare, qualcosa che manca, un’ora che vorresti diversa. Due righe bastano.</p>
+    <p class="small ref" id="suggref" hidden></p>
+    <input type="hidden" name="tipo" value="palinsesto">
+    <input type="hidden" name="riferimento" value="">
+    <label class="f"><span>messaggio</span><textarea name="messaggio" maxlength="600" required rows="4"></textarea></label>
+    <label class="f" style="margin-top:.8rem"><span>contatto <i>(facoltativo, se vuoi una risposta)</i></span><input type="text" name="contatto" maxlength="160" placeholder="email o telefono"></label>
+    <button class="btn" type="submit">invia</button>
+    <p class="status" role="status"></p>
+  </form>
+</dialog>
 </body>
 </html>
