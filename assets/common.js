@@ -66,10 +66,24 @@
         if (e0 > s0) out.push({ s: s0, e: e0, title: b.title || "", credits: b.credits || "" });
       });
       out.sort(function (x, y) { return x.s - y.s; });
+      // A public title set on the HOUR in the console reaches the site in "slots", not in the blocks: an untitled piece
+      // of a block takes the public title (+ credits) of the hour it lies in. Titles on placements keep priority.
+      out = out.reduce(function (acc, b, n) {
+        b.o = n;                                   // original block: untitled pieces of one block rejoin below
+        if (b.title) { acc.push(b); return acc; }
+        var t = b.s;
+        while (t < b.e) {
+          var i = Math.floor((t - START) / HOUR), hEnd = START + (i + 1) * HOUR, e = Math.min(b.e, hEnd);
+          var sl = P.slots[i] || {};
+          acc.push({ s: t, e: e, o: n, title: sl.title || "", credits: sl.title ? (sl.credits || "") : "" });
+          t = e;
+        }
+        return acc;
+      }, []);
       // adjacent blocks with the same public title + credits are one programme (untitled ones stay separate)
       return out.reduce(function (acc, b) {
         var last = acc[acc.length - 1];
-        if (last && b.title && last.title === b.title && last.credits === b.credits && last.e === b.s) last.e = b.e;
+        if (last && last.e === b.s && last.title === b.title && last.credits === b.credits && (b.title || last.o === b.o)) last.e = b.e;
         else acc.push(b);
         return acc;
       }, []);
