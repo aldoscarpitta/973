@@ -46,17 +46,19 @@
   function slotIndex(ms) { var i = Math.floor((ms - START) / HOUR); return i >= 0 && i < N ? i : -1; }
   function slotStart(i) { return START + i * HOUR; }
   function cat(key) { return CATS[key] || CATS.other; }
-  /* public text of an hour: only the public title from the console; categories stay private. */
+  /* public name of a category (v7.2: shown when an hour or block has no public title) */
+  function catName(key) { return key ? cat(key).it : ""; }
+  /* public text of an hour: the public title from the console, else the category's name, else "?" */
   function slotText(i) {
     var s = P.slots[i]; if (!s) return "";
-    return s.title ? s.title + (s.credits ? " · " + s.credits : "") : "?";
+    return s.title ? s.title + (s.credits ? " · " + s.credits : "") : (catName(s.c) || "?");
   }
 
   /* ---- programme blocks: what airs, with its real start and length ----
    * Exact: P.blocks = [{a: minutes from P.start, d: minutes, title?, credits?}] written by the tower (planned).
    * Until the tower writes them, they are rebuilt from the hourly slots: consecutive hours with the same public title
-   * (or, without a title, the same console category) become one block. The category only draws the boundary; it is
-   * never shown. */
+   * (or, without a title, the same console category) become one block.
+   * v7.2: a block without a public title shows the name of its hour's category (b.cat), or "?" if none. */
   var EXACT = Array.isArray(P.blocks) && P.blocks.length > 0;
   var BLOCKS = (function () {
     var out = [];
@@ -71,19 +73,28 @@
       out = out.reduce(function (acc, b, n) {
         b.o = n;                                   // original block: untitled pieces of one block rejoin below
         if (b.title) { acc.push(b); return acc; }
-        var t = b.s;
+        var t = b.s, first = acc.length;
         while (t < b.e) {
           var i = Math.floor((t - START) / HOUR), hEnd = START + (i + 1) * HOUR, e = Math.min(b.e, hEnd);
           var sl = P.slots[i] || {};
-          acc.push({ s: t, e: e, o: n, title: sl.title || "", credits: sl.title ? (sl.credits || "") : "" });
+          acc.push({ s: t, e: e, o: n, title: sl.title || "", credits: sl.title ? (sl.credits || "") : "",
+                     cat: sl.title ? "" : catName(sl.c) });
           t = e;
+        }
+        // an overrun: the block spills a few minutes into the next hour and that hour's own programme starts after it.
+        // Those minutes still belong to the previous hour's programme, so they keep its title or category.
+        var last = acc[acc.length - 1], prev = acc[acc.length - 2];
+        if (acc.length - first > 1 && (last.s - START) % HOUR === 0 && last.e < last.s + HOUR) {
+          last.title = prev.title; last.credits = prev.credits; last.cat = prev.cat;
         }
         return acc;
       }, []);
-      // adjacent blocks with the same public title + credits are one programme (untitled ones stay separate)
+      // adjacent blocks with the same public title + credits are one programme; untitled ones stay separate (only the
+      // pieces of one block with the same category rejoin), so the structure stays visible
       return out.reduce(function (acc, b) {
         var last = acc[acc.length - 1];
-        if (last && last.e === b.s && last.title === b.title && last.credits === b.credits && (b.title || last.o === b.o)) last.e = b.e;
+        if (last && last.e === b.s && last.title === b.title && last.credits === b.credits &&
+            (b.title || (last.o === b.o && last.cat === b.cat))) last.e = b.e;
         else acc.push(b);
         return acc;
       }, []);
@@ -93,7 +104,8 @@
       var key = sl.title ? "t|" + sl.title + "|" + (sl.credits || "") : "c|" + (sl.c || "");
       var st = START + i * HOUR;
       if (cur && cur.key === key && cur.e === st) cur.e = st + HOUR;
-      else { cur = { key: key, s: st, e: st + HOUR, title: sl.title || "", credits: sl.credits || "" }; out.push(cur); }
+      else { cur = { key: key, s: st, e: st + HOUR, title: sl.title || "", credits: sl.credits || "",
+                     cat: sl.title ? "" : catName(sl.c) }; out.push(cur); }
     });
     return out;
   })();
@@ -106,7 +118,7 @@
   }
   function blockText(k) {
     var b = BLOCKS[k]; if (!b) return "";
-    return b.title ? b.title + (b.credits ? " · " + b.credits : "") : "?";
+    return b.title ? b.title + (b.credits ? " · " + b.credits : "") : (b.cat || "?");
   }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
@@ -156,7 +168,7 @@
 
   window.R973 = { C: C, P: P, CATS: CATS, MODES: MODES, HOUR: HOUR, START: START, END: END, N: N,
     parts: parts, dayLabel: dayLabel, hm: hm, romeToMs: romeToMs, slotIndex: slotIndex, slotStart: slotStart,
-    cat: cat, slotText: slotText, norm: norm, render: render,
+    cat: cat, catName: catName, slotText: slotText, norm: norm, render: render,
     BLOCKS: BLOCKS, EXACT: EXACT, blockAt: blockAt, blockText: blockText };
 
   document.addEventListener("DOMContentLoaded", function () {

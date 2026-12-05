@@ -1,6 +1,6 @@
 /* 97.3 — palinsesto as a timeline: broadcast days across (06:00 → 06:00), time down, one block per programme at its
- * real start and length (R.BLOCKS, see common.js). Public view: only the PUBLIC title (and credits) set in the grid
- * console; a block without one shows "?". Categories and modes are never shown. Hour labels sit on the hour lines. */
+ * real start and length (R.BLOCKS, see common.js). Public view: the PUBLIC title (and credits) set in the grid
+ * console; a block without one shows its category's name (v7.2, darker block), or "?". Modes are never shown. Hour labels sit on the hour lines. */
 (function () {
   "use strict";
   var R = window.R973, HOUR = R.HOUR, DAY = 24 * HOUR, BL = R.BLOCKS;
@@ -37,12 +37,12 @@
         var s = Math.max(b.s, ds, R.START), e = Math.min(b.e, de, R.END);
         if (e <= s) return;
         var top = y(s, ds), ht = (e - s) / 60000 * PPM, id = pieces.length;
-        var cls = (b.title ? "blk t" : "blk q") + (b.s < s ? " cont-up" : "") + (b.e > e ? " cont-down" : "") + (ht < 30 ? " short" : "");
+        var cls = (b.title ? "blk t" : b.cat ? "blk k" : "blk q") + (b.s < s ? " cont-up" : "") + (b.e > e ? " cont-down" : "") + (ht < 30 ? " short" : "");
         pieces.push({ k: k, d: d, s: s, e: e });
         col += "<div class='" + cls + "' data-p='" + id + "' data-k='" + k + "' style='top:" + top + "px;height:" + ht + "px' title='" +
           esc(R.hm(b.s) + "–" + R.hm(b.e) + "  " + R.blockText(k)) + "'>" +
           (b.title ? "<span class='c'>" + esc(b.title) + "</span>" + (b.credits ? "<span class='tt'>" + esc(b.credits) + "</span>" : "")
-                   : "<span class='c'>?</span>") + "</div>";
+                   : "<span class='c'>" + esc(b.cat || "?") + "</span>") + "</div>";
       });
       h += "<div class='tl-col' data-d='" + d + "' style='--pad:" + PAD + "px'>" + col + "</div>";
     }
@@ -50,7 +50,7 @@
     grid.innerHTML = h;
     BL.forEach(function (b, k) {
       var p = R.parts(b.s);
-      hay[k] = b.title ? R.norm([b.title, b.credits, LONG_WD[p.weekday] || p.weekday, p.day + " dicembre", "ore " + p.hour].join(" ")) : "";
+      hay[k] = (b.title || b.cat) ? R.norm([b.title || b.cat, b.credits, LONG_WD[p.weekday] || p.weekday, p.day + " dicembre", "ore " + p.hour].join(" ")) : "";
     });
     grid.addEventListener("click", function (e) {
       var el = e.target.closest(".blk"); if (el) show(+el.dataset.p, null, false);
