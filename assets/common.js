@@ -127,15 +127,33 @@
   var tower = null; // last good report: {now:{file,title,...}, updated: ms}
 
   function basename(f) { return String(f || "").split(/[\\/]/).pop(); }
+  /* v7.5: the public name of a file = its name without folder and audio extension (Aldo, 6 Dec) */
+  var AUDIO_EXT = /\.(wav|wave|aif|aiff|aifc|flac|mp3|m4a|aac|ogg|oga|opus|caf|w64|rf64)$/i;
+  function fileName(f) { return basename(f).replace(AUDIO_EXT, "").trim(); }
+  /* Contributors' material is never named on the "now" line: for a contributors' item (tower tag/cat) the line
+     shows what the palinsesto shows for that time (public title, else "Contributi").
+     v7.6 (Aldo, 6 Dec): with a fresh report the TOWER decides, not the hour: a /cue sequence or placement playing
+     inside a contributi hour is named (the tower masks every contributors' item itself, file "" + tag "contrib").
+     Without a report: the hour's category, as before. */
+  var CONTRIB_TAGS = /^(upload|contrib|contributi|soundscape)$/i;
+  function contribNow(t, now) {
+    if (now) return now.cat === "contrib" || CONTRIB_TAGS.test(now.tag || "");
+    var i = slotIndex(t), sl = i >= 0 ? P.slots[i] : null;
+    return !!(sl && sl.c === "contrib");
+  }
 
   function render() {
     var t = Date.now();
     var fresh = tower && tower.updated && (t - tower.updated) < (C.NOW_STALE_MIN || 4) * 60e3;
     var i = slotIndex(t);
     var label, file, fromGrid = false;
-    if (fresh) {
+    if (fresh && i >= 0 && contribNow(t, tower.now)) {
       label = "in onda ora su 97.3 · Arcidosso (GR)";
-      file = basename(tower.now.file) || tower.now.title || "—";
+      // a contributors' item: in a contributi hour what the palinsesto shows, elsewhere "Contributi"
+      file = (P.slots[i] && P.slots[i].c === "contrib" && blockText(blockAt(t))) || catName("contrib"); fromGrid = true;
+    } else if (fresh) {
+      label = "in onda ora su 97.3 · Arcidosso (GR)";
+      file = fileName(tower.now.file) || tower.now.title || (i >= 0 ? blockText(blockAt(t)) : "") || "—";
     } else if (i >= 0) {
       label = "in onda ora su 97.3 · Arcidosso (GR)";
       file = blockText(blockAt(t)); fromGrid = true;
@@ -168,7 +186,7 @@
 
   window.R973 = { C: C, P: P, CATS: CATS, MODES: MODES, HOUR: HOUR, START: START, END: END, N: N,
     parts: parts, dayLabel: dayLabel, hm: hm, romeToMs: romeToMs, slotIndex: slotIndex, slotStart: slotStart,
-    cat: cat, catName: catName, slotText: slotText, norm: norm, render: render,
+    cat: cat, catName: catName, slotText: slotText, norm: norm, render: render, fileName: fileName, contribNow: contribNow,
     BLOCKS: BLOCKS, EXACT: EXACT, blockAt: blockAt, blockText: blockText };
 
   document.addEventListener("DOMContentLoaded", function () {
