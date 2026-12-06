@@ -298,8 +298,8 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .blk.t .c { font-size: .9rem; }
 .blk.q { background: #3a0e07; color: var(--ember); display: flex; align-items: center; justify-content: center; }
 .blk.q .c { font-size: 1.15rem; opacity: .85; }
-.blk.k { background: #4a1209; color: #ec8a70; }           /* no public title: the category name, readable but below a title */
-.blk.k .c { font-size: .84rem; font-weight: 600; }
+.blk.k { background: var(--magma); color: rgba(26, 5, 3, .88); }   /* no public title (contrast 4.7:1): same block, the category name in a lighter voice */
+.blk.k .c { font-family: var(--avenir); font-style: italic; font-weight: 500; font-size: .84rem; letter-spacing: .005em; }
 .blk.short { padding-top: .05rem; padding-bottom: 0; }
 .blk.short .tt { display: none; }
 .blk.short.q .c { font-size: .8rem; }

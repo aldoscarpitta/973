@@ -10,7 +10,7 @@
 
   /* Shades from deep (underground) to bright (the people's voice). fg chosen for contrast on each. */
   var CATS = {
-    bagnore:    { it: "Bagnore 4",                 bg: "#2a0904", fg: "#f3b29d", kw: "bagnore geotermia sottosuolo terra underground" },
+    bagnore:    { it: "IV.ARCI — moto del suolo",  bg: "#2a0904", fg: "#f3b29d", kw: "iv.arci arci moto del suolo sismico audificazione bagnore geotermia sottosuolo terra underground" },   // renamed by Aldo 6 Dec; the tower keeps the key "bagnore"
     field:      { it: "Registrazioni sul campo",   bg: "#47120a", fg: "#f6bba8", kw: "field recordings registrazioni campo paesaggio sonoro ambiente" },
     interviews: { it: "Interviste e co-creazioni", bg: "#66190b", fg: "#ffc8b6", kw: "interviews co-created interviste voci racconti storie co-creazione scuola" },
     choirs:     { it: "Cori",                      bg: "#86220e", fg: "#ffd3c4", kw: "choirs cori coro canto voci minatori cardellini" },
