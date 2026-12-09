@@ -17,6 +17,9 @@
     music:      { it: "Sessioni musicali",         bg: "#a52c12", fg: "#ffe1d6", kw: "music sessions musica sessioni concerto" },
     dj:         { it: "DJ set",                    bg: "#c93a17", fg: "#1a0503", kw: "dj sessions set notte elettronica" },
     contrib:    { it: "Contributi",                bg: "#ee5a2c", fg: "#1a0503", kw: "contributors contributi suoni inviati ascoltatori posta" },
+    spettacoli: { it: "Spettacoli",                bg: "#b8331a", fg: "#ffe1d6", kw: "spettacoli spettacolo teatro concerto concerti live" },   // v7.7 (Aldo, 9 Dec)
+    letture:    { it: "Letture",                   bg: "#7a1f0d", fg: "#ffd3c4", kw: "letture lettura poesia poesie racconti voce libro" },
+    passeggiate:{ it: "Passeggiate",               bg: "#561509", fg: "#f6bba8", kw: "passeggiate passeggiata cammino camminata percorso sentiero" },
     other:      { it: "Altro",                     bg: "#24100b", fg: "#f1b8a6", kw: "" }
   };
   var MODES = { premiere: "prima", replay: "replica", fallback: "riserva" };
@@ -45,7 +48,11 @@
   }
   function slotIndex(ms) { var i = Math.floor((ms - START) / HOUR); return i >= 0 && i < N ? i : -1; }
   function slotStart(i) { return START + i * HOUR; }
-  function cat(key) { return CATS[key] || CATS.other; }
+  function cat(key) {                    // v7.7: a category the site does not know yet takes its name from the tower
+    if (CATS[key]) return CATS[key];
+    var n = P && P.names && P.names[key];
+    return n ? { it: n, bg: CATS.other.bg, fg: CATS.other.fg, kw: String(n).toLowerCase() } : CATS.other;
+  }
   /* public name of a category (v7.2: shown when an hour or block has no public title) */
   function catName(key) { return key ? cat(key).it : ""; }
   /* public text of an hour: the public title from the console, else the category's name, else "?" */
