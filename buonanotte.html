@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>buonanotte — 97.3</title>
+<meta name="description" content="Registra una ninna nanna o una storia della buonanotte: va in onda dalla torre di Arcidosso, la sera, su 97.3 FM.">
+<meta name="author" content="Aldo Scarpitta">
+<meta name="theme-color" content="#04050b">
+<meta property="og:title" content="buonanotte · 97.3 FM">
+<meta property="og:description" content="Una ninna nanna, una storia della buonanotte: quella che ti cantavano, quella che racconti, quella che vorresti raccontare.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/buonanotte.css">
+<script src="config.js"></script>
+<script>
+/* ---- the only lines to edit for this call ---- */
+window.R973_INVITO = {
+  kind: "buonanotte",
+  room: "buonanotte",      // drop box room: kept apart from "radio" (the contributors' soundscape)
+  limit_s: 600,            // 10 minutes
+  warn_s: 540,
+  bitrate: 64000,
+  ora: "",                 // e.g. "21:00" once chosen on the channel; empty = "all'ora che scegliamo insieme"
+  canale: "",              // the WhatsApp channel's invite link; empty = the line is hidden
+  text: {
+    ok: "Ricevuta. Grazie: la ascoltiamo e la mandiamo in onda in una delle sere della buonanotte."
+  }
+};
+</script>
+<script src="assets/send.js" defer></script>
+<script src="assets/buonanotte.js" defer></script>
+<script src="assets/invito.js" defer></script>
+</head>
+<body class="solo night">
+<canvas class="sky" id="sky" aria-hidden="true"></canvas>
+<svg class="land" viewBox="0 0 1600 360" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="win" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffd08a" stop-opacity=".95"/><stop offset=".35" stop-color="#ff9a4d" stop-opacity=".45"/><stop offset="1" stop-color="#ff7a4d" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g class="rings" transform="translate(224 214)">
+    <circle r="40"/><circle r="40"/><circle r="40"/><circle r="40"/>
+  </g>
+  <!-- far ridge: the mountain -->
+  <path class="far" d="M0 300 C 180 270, 320 250, 480 214 C 640 178, 760 120, 900 96 C 1010 78, 1080 88, 1170 120 C 1290 162, 1420 214, 1600 236 L1600 360 L0 360 Z"/>
+  <!-- near hill with the village and the tower -->
+  <path class="near" d="M0 318 C 90 300, 150 262, 196 252 L 206 252 L 206 238 L 252 238 L 252 252 C 300 256, 370 290, 470 304 C 620 324, 820 318, 1000 326 C 1200 334, 1400 326, 1600 330 L1600 360 L0 360 Z"/>
+  <g class="tower">
+    <rect x="208" y="150" width="32" height="92"/>
+    <path d="M205 150 h6 v-8 h6 v8 h5 v-8 h6 v8 h5 v-8 h6 v8 h6 v6 h-44 z"/>
+    <path d="M158 300 V226 l14 -8 l14 8 h22 V300 Z"/><path d="M240 300 V232 h20 l12 -7 l12 7 V300 Z"/>
+  </g>
+  <circle class="glow" cx="224" cy="176" r="26" fill="url(#win)"/>
+  <rect class="window" x="221" y="170" width="6" height="11" rx="1"/>
+  <g class="houses"><rect x="300" y="268" width="3" height="3"/><rect x="342" y="280" width="3" height="3"/><rect x="118" y="292" width="3" height="3"/><rect x="410" y="292" width="3" height="3"/></g>
+</svg>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="97.3, home">97.3</a>
+  <nav aria-label="menu"><ul class="menu">
+    <li><a href="contribuisci.html">contribuisci</a></li>
+    <li><a href="palinsesto.html">palinsesto</a></li>
+    <li><a href="progetto.html">progetto</a></li>
+  </ul></nav>
+</header>
+
+<main class="rec nn" id="registra">
+  <h1>buonanotte</h1>
+  <p class="sub">Una ninna nanna, una storia della buonanotte: quella che ti cantavano, quella che racconti, quella che vorresti raccontare. Fino a dieci minuti.</p>
+  <p class="when" id="when">Va in onda dalla torre la sera, dalla domenica al giovedì, <span id="ora">all’ora che scegliamo insieme</span>.</p>
+
+  <button type="button" class="moonbtn" id="recbtn" aria-pressed="false" aria-describedby="reclbl">
+    <svg class="moon" viewBox="-100 -100 200 200" aria-hidden="true">
+      <defs>
+        <radialGradient id="lit" cx="38%" cy="34%" r="80%">
+          <stop offset="0" stop-color="#fff6e2"/><stop offset=".55" stop-color="#f1e1bd"/><stop offset="1" stop-color="#d9c294"/>
+        </radialGradient>
+        <clipPath id="litclip"><path id="litclippath" d=""/></clipPath>
+      </defs>
+      <circle class="halo" r="94"/>
+      <circle class="dark" r="88"/>
+      <path class="lit" id="litpath" d=""/>
+      <g class="maria" clip-path="url(#litclip)"><circle cx="-24" cy="-30" r="17"/><circle cx="20" cy="-8" r="13"/><circle cx="-6" cy="34" r="22"/><circle cx="38" cy="38" r="9"/><circle cx="-44" cy="12" r="8"/></g>
+    </svg>
+    <span class="sr">registra</span>
+  </button>
+  <p class="moonlbl" id="reclbl" aria-live="polite"></p>
+
+  <button type="button" class="sendbtn" id="recsend" disabled aria-label="invia la registrazione">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21.5 2.5 2.8 10.2l7.4 2.9 2.9 7.4z"/><path d="m10.2 13.1 5.3-5.3"/></svg>
+  </button>
+  <span class="sendlbl">invia</span>
+  <div class="bar" id="recbar" hidden><i></i></div>
+  <p class="status" id="recstatus" role="status"></p>
+  <p class="closed" id="closed" hidden>L’invio non è ancora aperto. Puoi già registrare e riascoltare.</p>
+  <div class="take" id="take" hidden>
+    <audio id="takeaudio" controls preload="metadata"></audio>
+    <button type="button" class="redo" id="redo">cancella e registra di nuovo</button>
+  </div>
+
+  <p class="small recnote tip">Una stanza silenziosa, il telefono a un palmo dalla bocca, lo schermo acceso fino alla fine: se il telefono si blocca, la registrazione si ferma.</p>
+
+  <div class="fields">
+    <label class="f"><span>titolo <i>(facoltativo)</i></span><input type="text" data-meta="titolo" maxlength="160" placeholder="come si chiama, se ha un nome"></label>
+    <label class="f"><span>lingua o dialetto <i>(facoltativo)</i></span><input type="text" data-meta="lingua" maxlength="80" placeholder="amiatino, siciliano, rumeno, arabo…"></label>
+    <label class="f"><span>da chi l’hai imparata <i>(facoltativo)</i></span><input type="text" data-meta="origine" maxlength="160" placeholder="una nonna, un libro, inventata stasera…"></label>
+    <label class="f"><span>firma <i>(facoltativo)</i></span><input type="text" data-meta="firma" maxlength="80" placeholder="un nome, un luogo, come vuoi essere citato"></label>
+  </div>
+
+  <p class="small recnote">Se nella registrazione ci sono altre voci, chiedi prima se sono d’accordo; per un bambino o una bambina, chiedi a chi ne ha la responsabilità. Meglio non dire cognomi né indirizzi. Ascoltiamo ogni registrazione prima di mandarla in onda; quello che invii resta nell’archivio della radio. <a href="privacy.html">Informativa privacy</a></p>
+  <p class="small recnote" id="canale" hidden><a href="#" id="canalelink">Segui la radio su WhatsApp: lì scegliamo l’ora e arrivano i prossimi inviti.</a></p>
+</main>
+</body>
+</html>
