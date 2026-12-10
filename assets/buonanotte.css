@@ -24,9 +24,12 @@ body.night { position: relative; }
 @keyframes ring { 0% { transform: scale(.4); opacity: .22; } 100% { transform: scale(9); opacity: 0; } }
 @keyframes candle { from { opacity: .75; transform: scale(.94); } to { opacity: 1; transform: scale(1.06); } }
 
-/* header stays the radio's: the magma 97.3 above the night */
-.night .menu a { color: #b8473a; }
-.night .menu a:hover { color: var(--glow); }
+/* header in the night palette: 97.3 in moonlight, the menu in the moon's shadow, candle on hover */
+.night .brand { color: var(--moon); }
+.night .brand:hover { color: #fff6e2; }
+.night .menu a { color: var(--moon-2); }
+.night .menu a:hover, .night .menu a[aria-current="page"] { color: var(--candle); }
+.night .brand:focus-visible, .night .menu a:focus-visible { outline: 2px solid var(--moon); outline-offset: 3px; }
 
 .nn { padding-bottom: calc(min(30vh, 260px) * .8 + var(--pad)) !important; }
 .solo .nn h1 { color: var(--moon); font-weight: 700; letter-spacing: -.01em; }
