@@ -51,8 +51,16 @@
   </div>
 </section>
 
-<div class="gridwrap" id="wrap" tabindex="0" aria-label="griglia del palinsesto: ore in verticale, giornate in orizzontale">
-  <div class="tl" id="grid"></div>
+<div class="gridbox" id="gbox">
+  <p class="fullread" id="fullread" aria-hidden="true"></p>
+  <div class="gridwrap" id="wrap" tabindex="0" aria-label="griglia del palinsesto: ore in verticale, giornate in orizzontale. Per ingrandire: due dita, oppure i tasti più e meno">
+    <div class="tl" id="grid"></div>
+  </div>
+  <div class="zoombar" role="toolbar" aria-label="ingrandimento della griglia">
+    <button type="button" id="zout" aria-label="riduci" title="riduci (−)">−</button>
+    <button type="button" id="zin" aria-label="ingrandisci" title="ingrandisci (+)">+</button>
+    <button type="button" id="zfull" aria-label="schermo intero" aria-pressed="false" title="schermo intero">⤢</button>
+  </div>
 </div>
 <dialog class="sugg" id="sugg" aria-labelledby="h-sugg">
   <form id="suggform" novalidate>
