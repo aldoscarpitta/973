@@ -1,6 +1,9 @@
 /* 97.3 — palinsesto as a timeline: broadcast days across (06:00 → 06:00), time down, one block per programme at its
  * real start and length (R.BLOCKS, see common.js). Public view: the PUBLIC title (and credits) set in the grid
- * console; a block without one shows its category's name (v7.2, darker block), or "?". Modes are never shown. Hour labels sit on the hour lines. */
+ * console; a block without one shows its category's name (v7.2), or "?". Modes are never shown. Hour labels sit on the hour lines.
+ * v8 (11 Dec): zoom. Every position is a CSS calc of --ppm (pixels per minute) and --cw (column width), so zooming only
+ * changes two variables on .tl: two fingers on a phone, ctrl/⌘ + wheel or trackpad pinch on a computer, the − + buttons,
+ * keys + − 0. The point under the fingers / pointer stays put. "Schermo intero" opens the grid over the whole screen. */
 (function () {
   "use strict";
   var R = window.R973, HOUR = R.HOUR, DAY = 24 * HOUR, BL = R.BLOCKS;
@@ -8,25 +11,27 @@
   var DAY0 = R.START - 12 * HOUR;                  // 5 Dec 06:00, start of broadcast day 1
   var LONG_WD = { lun: "lunedi", mar: "martedi", mer: "mercoledi", gio: "giovedi", ven: "venerdi", sab: "sabato", dom: "domenica" };
   var $ = function (id) { return document.getElementById(id); };
-  var grid, wrap, HH, PPM, PAD = 12;               // hour height (px), pixels per minute, top padding for the 06:00 label
+  var grid, wrap, PPM, CW, PAD = 12;              // pixels per minute and column width now (px), top padding for the 06:00 label
+  var Z = 1, ZMIN = 0.3, ZMAX = 5, ZKEY = "r973.palzoom";
   var pieces = [], hay = [], hits = [], hitPos = -1;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return "&#" + ch.charCodeAt(0) + ";"; }); }
   function y(ms, dayStart) { return PAD + (ms - dayStart) / 60000 * PPM; }
+  function T(min) { return "calc(" + PAD + "px + var(--ppm) * " + (+min.toFixed(3)) + ")"; }   // top, zoom-proof
+  function L(min) { return "calc(var(--ppm) * " + (+min.toFixed(3)) + ")"; }                   // length, zoom-proof
 
   function build() {
     grid = $("grid"); wrap = $("wrap");
-    HH = parseFloat(getComputedStyle(grid).getPropertyValue("--hh")) || 58; PPM = HH / 60;
-    var bodyH = PAD + 24 * HH + PAD;
+
     var h = "<div class='tl-head'><div class='tl-corner'>ora</div>";
     for (var d = 0; d < DAYS; d++) {
       var ms = DAY0 + d * DAY;
       h += "<div class='tl-day' data-d='" + d + "'>" + R.dayLabel(ms) + "<small>giornata " + (d + 1) + "</small></div>";
     }
-    h += "</div><div class='tl-body' style='height:" + bodyH + "px'><div class='tl-hours'>";
+    h += "</div><div class='tl-body' style='height:calc(" + 2 * PAD + "px + var(--hh) * 24)'><div class='tl-hours'>";
     for (var r = 0; r <= 24; r++) {
       var hr = (6 + r) % 24;
-      h += "<span data-r='" + r + "' style='top:" + (PAD + r * HH) + "px'>" + (hr < 10 ? "0" : "") + hr + ":00</span>";
+      h += "<span data-r='" + r + "' style='top:calc(" + PAD + "px + var(--hh) * " + r + ")'>" + (hr < 10 ? "0" : "") + hr + ":00</span>";
     }
     h += "</div><div class='tl-cols'>";
     for (d = 0; d < DAYS; d++) {
@@ -36,10 +41,10 @@
       BL.forEach(function (b, k) {
         var s = Math.max(b.s, ds, R.START), e = Math.min(b.e, de, R.END);
         if (e <= s) return;
-        var top = y(s, ds), ht = (e - s) / 60000 * PPM, id = pieces.length;
-        var cls = (b.title ? "blk t" : b.cat ? "blk k" : "blk q") + (b.s < s ? " cont-up" : "") + (b.e > e ? " cont-down" : "") + (ht < 30 ? " short" : "");
+        var id = pieces.length;
+        var cls = (b.title ? "blk t" : b.cat ? "blk k" : "blk q") + (b.s < s ? " cont-up" : "") + (b.e > e ? " cont-down" : "");
         pieces.push({ k: k, d: d, s: s, e: e });
-        col += "<div class='" + cls + "' data-p='" + id + "' data-k='" + k + "' style='top:" + top + "px;height:" + ht + "px' title='" +
+        col += "<div class='" + cls + "' data-p='" + id + "' data-k='" + k + "' style='top:" + T((s - ds) / 60000) + ";height:" + L((e - s) / 60000) + "' title='" +
           esc(R.hm(b.s) + "–" + R.hm(b.e) + "  " + R.blockText(k)) + "'>" +
           (b.title ? "<span class='c'>" + esc(b.title) + "</span>" + (b.credits ? "<span class='tt'>" + esc(b.credits) + "</span>" : "")
                    : "<span class='c'>" + esc(b.cat || "?") + "</span>") + "</div>";
@@ -57,7 +62,7 @@
     });
   }
   function off(dayStart, s, e) {
-    return "<div class='blk off' aria-hidden='true' style='top:" + y(s, dayStart) + "px;height:" + (e - s) / 60000 * PPM + "px'></div>";
+    return "<div class='blk off' aria-hidden='true' style='top:" + T((s - dayStart) / 60000) + ";height:" + L((e - s) / 60000) + "'></div>";
   }
 
   function describe(k, askedMs) {
@@ -161,11 +166,109 @@
     grid.querySelectorAll(".blk[data-k='" + k + "']").forEach(function (el) { el.classList.add("now"); });
     var d = Math.floor((t - DAY0) / DAY), col = grid.querySelector(".tl-col[data-d='" + d + "']");
     var th = grid.querySelector(".tl-day[data-d='" + d + "']"); if (th) th.classList.add("today");
-    if (col) { line.hidden = false; line.style.left = col.offsetLeft + "px"; line.style.width = col.offsetWidth + "px"; line.style.top = y(t, DAY0 + d * DAY) + "px"; }
+    if (col) { line.hidden = false; line.style.left = "calc(var(--cw) * " + d + ")"; line.style.width = "var(--cw)"; line.style.top = T((t - DAY0 - d * DAY) / 60000); }
+  }
+
+  /* ---- zoom (v8) ---- */
+  function measure() {                               // PPM and CW as laid out now
+    PPM = parseFloat(getComputedStyle(grid).getPropertyValue("--ppm0")) * Z || 1;
+    var c = grid.querySelector(".tl-col"); CW = c ? c.getBoundingClientRect().width : 140;
+  }
+  function geom() {
+    return { hw: grid.querySelector(".tl-hours").offsetWidth, hh: grid.querySelector(".tl-head").offsetHeight };
+  }
+  function anchor(fx, fy) {                          // content point (columns, minutes) under the view point fx, fy
+    var g = geom();
+    return { u: (wrap.scrollLeft + fx - g.hw) / CW, m: (wrap.scrollTop + fy - g.hh - PAD) / PPM };
+  }
+  function setZ(z) {
+    Z = Math.min(ZMAX, Math.max(ZMIN, z));
+    grid.style.setProperty("--z", Z.toFixed(4));
+    grid.style.setProperty("--zx", Math.sqrt(Z).toFixed(4));      // columns widen more gently than hours lengthen
+    grid.classList.toggle("far", Z < 0.62);
+    measure();
+    $("zout").disabled = Z <= ZMIN + 1e-3; $("zin").disabled = Z >= ZMAX - 1e-3;
+  }
+  function place(a, fx, fy) {                        // put content point a under the view point fx, fy
+    var g = geom();
+    wrap.scrollLeft = a.u * CW + g.hw - fx;
+    wrap.scrollTop = a.m * PPM + g.hh + PAD - fy;
+  }
+  function zoomAt(z, fx, fy) { var a = anchor(fx, fy); setZ(z); place(a, fx, fy); }
+  function zoomCentre(f) { zoomAt(Z * f, wrap.clientWidth / 2, wrap.clientHeight / 2); save(); }
+  var saveT = 0;
+  function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(ZKEY, String(Z)); } catch (e) {} }, 300); }
+  function local(e) { var r = wrap.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+  function zoomInit() {
+    var z0 = 1;
+    try { z0 = parseFloat(localStorage.getItem(ZKEY)) || 1; } catch (e) {}
+    setZ(z0);
+    // two fingers (phones, tablets): the page itself must not zoom inside the grid (touch-action in the CSS)
+    var pinch = null, raf = 0, last = null;
+    function pts(e) {
+      var a = e.touches[0], b = e.touches[1], r = wrap.getBoundingClientRect();
+      return { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+               x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top };
+    }
+    wrap.addEventListener("touchstart", function (e) {
+      if (e.touches.length !== 2) return;
+      var p = pts(e); pinch = { d0: p.d, z0: Z, a: anchor(p.x, p.y) }; e.preventDefault();
+    }, { passive: false });
+    wrap.addEventListener("touchmove", function (e) {
+      if (!pinch || e.touches.length !== 2) return;
+      e.preventDefault(); last = pts(e);
+      if (!raf) raf = requestAnimationFrame(function () {
+        raf = 0; if (!pinch || !last) return;
+        setZ(pinch.z0 * last.d / pinch.d0); place(pinch.a, last.x, last.y);   // zoom + pan with the fingers
+      });
+    }, { passive: false });
+    function endPinch(e) { if (pinch && e.touches.length < 2) { pinch = null; save(); } }
+    wrap.addEventListener("touchend", endPinch); wrap.addEventListener("touchcancel", endPinch);
+    // ctrl/⌘ + wheel; trackpad pinch arrives as ctrl + wheel in Chrome, Firefox, Edge
+    wrap.addEventListener("wheel", function (e) {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      var dy = Math.max(-60, Math.min(60, e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY)), p = local(e);
+      zoomAt(Z * Math.exp(-dy * 0.01), p.x, p.y); save();
+    }, { passive: false });
+    // Safari on the Mac: trackpad pinch arrives as gesture events (on iPhone/iPad the touch code above does it)
+    var g0 = null;
+    wrap.addEventListener("gesturestart", function (e) { e.preventDefault(); if (!pinch) g0 = { z: Z, a: anchor(local(e).x, local(e).y) }; });
+    wrap.addEventListener("gesturechange", function (e) {
+      e.preventDefault(); if (pinch || !g0) return;
+      var p = local(e); setZ(g0.z * e.scale); place(g0.a, p.x, p.y);
+    });
+    wrap.addEventListener("gestureend", function (e) { e.preventDefault(); g0 = null; save(); });
+    $("zin").addEventListener("click", function () { zoomCentre(1.4); });
+    $("zout").addEventListener("click", function () { zoomCentre(1 / 1.4); });
+    wrap.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "+" || e.key === "=") { zoomCentre(1.4); e.preventDefault(); }
+      else if (e.key === "-" || e.key === "_") { zoomCentre(1 / 1.4); e.preventDefault(); }
+      else if (e.key === "0") { zoomCentre(1 / Z); e.preventDefault(); }
+    });
+    // the whole screen
+    var box = $("gbox"), fb = $("zfull"), fr = $("fullread");
+    function full(on) {
+      var a = anchor(wrap.clientWidth / 2, wrap.clientHeight / 2);
+      box.classList.toggle("full", on); document.body.classList.toggle("fullgrid", on);
+      fb.setAttribute("aria-pressed", on ? "true" : "false");
+      fb.setAttribute("aria-label", on ? "chiudi lo schermo intero" : "schermo intero");
+      fb.title = on ? "chiudi lo schermo intero (Esc)" : "schermo intero";
+      fb.textContent = on ? "×" : "⤢";
+      measure(); place(a, wrap.clientWidth / 2, wrap.clientHeight / 2);
+      if (on) wrap.focus({ preventScroll: true });
+    }
+    fb.addEventListener("click", function () { full(!box.classList.contains("full")); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("full")) full(false); });
+    fr.innerHTML = $("readout").innerHTML;                         // the readout, also visible over the whole screen
+    new MutationObserver(function () { fr.innerHTML = $("readout").innerHTML; }).observe($("readout"), { childList: true, subtree: true, characterData: true });
+    window.addEventListener("resize", measure);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    build(); days(); marks();
+    build(); zoomInit(); days(); marks();
     $("q").addEventListener("input", search);
     $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); nextHit(); } });
     $("qnext").addEventListener("click", nextHit);
