@@ -133,7 +133,7 @@
     start: "Tocca il <b>cerchio rosso</b> e registra, fino a " + TAKE_S + " secondi.",
     rec: "Registro… tocca di nuovo il cerchio per fermare.",
     edit: "Trascina le <b>maniglie</b> per scegliere <b>inizio</b> e <b>fine</b> del loop.",
-    play: "Muovi il punto nei quadrati. Scorri di lato: <b>grani · nastro · eco · spazio · invia</b>."
+    play: "Muovi il punto nel quadrato. Le frecce, o la barra in basso, portano agli altri quadrati e poi a <b>invia</b>."
   };
   var edited = false;
   function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
@@ -236,6 +236,11 @@
     $("empty").hidden = true; $("recbtn").classList.remove("call");
     hint(edited ? HINT.play : HINT.edit); handlePulse = performance.now();
     $("pads").classList.remove("off"); $("play").disabled = false;
+    if (document.body.classList.contains("fresh")) {
+      document.body.classList.remove("fresh");
+      $("pads").scrollLeft = 0; current(0);
+      requestAnimationFrame(function () { $("pads").scrollLeft = 0; current(0); sizeAll(); });
+    }
     sizeAll();
     startPlay();
   }
@@ -363,30 +368,41 @@
 
   /* ---------- the squares: drawing and touch ---------- */
   var padEls = {}, PM = 18;                       // inner margin (CSS px): a dot on the edge stays whole
+  function goTo(i) {                               // 0–3 the squares, 4 invia
+    var box = $("pads"), el = i < PADS.length ? padEls[PADS[i].id].page : $("sendpage");
+    box.scrollTo({ left: el.offsetLeft - box.offsetLeft, behavior: "smooth" });
+  }
+  function current(i) {
+    Array.prototype.forEach.call($("pills").children, function (b, k) { b.setAttribute("aria-selected", k === i ? "true" : "false"); });
+    $("gosend").setAttribute("aria-current", i === PADS.length ? "true" : "false");
+  }
   function buildPads() {
-    var tabs = $("tabs"), box = $("pads");
+    var pills = $("pills"), box = $("pads");
     PADS.forEach(function (p, i) {
-      var b = document.createElement("button"); b.type = "button"; b.textContent = p.id; b.setAttribute("data-i", i);
-      b.addEventListener("click", function () { var el = padEls[p.id].page; box.scrollTo({ left: el.offsetLeft - box.offsetLeft, behavior: "smooth" }); });
-      tabs.appendChild(b);
+      var b = document.createElement("button"); b.type = "button"; b.textContent = p.id; b.setAttribute("role", "tab");
+      b.addEventListener("click", function () { goTo(i); });
+      pills.appendChild(b);
       var page = document.createElement("div"); page.className = "padpage";
       var head = document.createElement("div"); head.className = "padhead";
+      var prev = document.createElement("button"); prev.type = "button"; prev.className = "nav"; prev.textContent = "‹";
+      prev.setAttribute("aria-label", i ? "indietro: " + PADS[i - 1].id : ""); prev.hidden = !i;
+      prev.addEventListener("click", function () { goTo(i - 1); });
+      var next = document.createElement("button"); next.type = "button"; next.className = "nav"; next.textContent = "›";
+      next.setAttribute("aria-label", "avanti: " + (i < PADS.length - 1 ? PADS[i + 1].id : "invia"));
+      next.addEventListener("click", function () { goTo(i + 1); });
+      var mid = document.createElement("div"); mid.className = "mid";
       var nm = document.createElement("b"); nm.textContent = p.id; var val = document.createElement("i");
-      head.appendChild(nm); head.appendChild(val);
+      mid.appendChild(nm); mid.appendChild(val);
+      head.appendChild(prev); head.appendChild(mid); head.appendChild(next);
       var cv = document.createElement("canvas"); cv.className = "pad"; cv.tabIndex = 0; cv.setAttribute("role", "slider");
       cv.setAttribute("aria-label", p.id + ": orizzontale " + p.x.join("–") + ", verticale " + p.y.join("–"));
       page.appendChild(head); page.appendChild(cv); box.insertBefore(page, $("sendpage"));
       padEls[p.id] = { page: page, cv: cv, c: cv.getContext("2d"), val: val, trail: [], fx: [] };
       padEvents(p);
     });
-    var sb = document.createElement("button"); sb.type = "button"; sb.textContent = "invia"; sb.className = "send";
-    sb.addEventListener("click", function () { box.scrollTo({ left: $("sendpage").offsetLeft - box.offsetLeft, behavior: "smooth" }); });
-    tabs.appendChild(sb);
-    box.addEventListener("scroll", function () {
-      var i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
-      Array.prototype.forEach.call(tabs.children, function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
-    }, { passive: true });
-    tabs.children[0].setAttribute("aria-current", "true");
+    $("gosend").addEventListener("click", function () { goTo(PADS.length); });
+    box.addEventListener("scroll", function () { current(Math.round(box.scrollLeft / Math.max(1, box.clientWidth))); }, { passive: true });
+    current(0);
     PADS.forEach(function (p) { padEls[p.id].val.textContent = p.txt(); });
   }
   function padMove(p, x, y, user) {
@@ -573,9 +589,10 @@
 
   /* ---------- wiring ---------- */
   document.addEventListener("DOMContentLoaded", function () {
-    $("sendmax").textContent = SEND_S;
+    $("sendmax").textContent = SEND_S; $("takemax").textContent = TAKE_S;
+    try { history.scrollRestoration = "manual"; } catch (e) {}
     if (!OPEN) setStatus("sendstatus", "", "L’invio non è ancora aperto: puoi già suonare e scaricare il tuo loop.");
-    hint(HINT.start); $("recbtn").classList.add("call");
+    hint(HINT.start); $("recbtn").classList.add("call"); $("pads").scrollLeft = 0;
     buildPads(); waveEvents();
     $("recbtn").addEventListener("click", function () { if (recTake) stopTake(); else startTake(); });
     $("file").addEventListener("change", function () { loadFile(this.files[0]); this.value = ""; });
