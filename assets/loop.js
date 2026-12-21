@@ -52,10 +52,10 @@
   function ensureAudio() {
     if (ready) return ready;
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC || !window.AudioWorkletNode) { $("nosupport").hidden = false; return Promise.reject(new Error("nosupport")); }
+    if (!AC || !window.AudioWorkletNode) { hint("Questo browser non riesce a far suonare la pagina. Usa Chrome, Firefox o Safari aggiornati.", "err"); return Promise.reject(new Error("nosupport")); }
     ctx = new AC({ latencyHint: "interactive" });
     ready = ctx.audioWorklet.addModule("assets/loop-worklet.js").then(build).catch(function (e) {
-      $("nosupport").hidden = false; ready = null; throw e;
+      hint("Questo browser non riesce a far suonare la pagina. Usa Chrome, Firefox o Safari aggiornati.", "err"); ready = null; throw e;
     });
     return ready;
   }
@@ -127,7 +127,15 @@
 
   /* ---------- recording the sound ---------- */
   var mic = null, micCap = null, micChunks = [], micN = 0, micT0 = 0, micTick = 0, recTake = false;
-  function setStatus(id, cls, t) { S.setStatus($(id), cls, t); }
+  function setStatus(id, cls, t) { if (id === "status") hint(t, cls); else S.setStatus($(id), cls, t); }
+  function hint(t, cls) { var el = $("status"); el.className = "hint " + (cls || ""); el.innerHTML = t || ""; }
+  var HINT = {
+    start: "Tocca il <b>cerchio rosso</b> e registra, fino a " + TAKE_S + " secondi.",
+    rec: "Registro… tocca di nuovo il cerchio per fermare.",
+    edit: "Trascina le <b>maniglie</b> per scegliere <b>inizio</b> e <b>fine</b> del loop.",
+    play: "Muovi il punto nei quadrati. Scorri di lato: <b>grani · nastro · eco · spazio · invia</b>."
+  };
+  var edited = false;
   function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
   function micError(err) {
     var n = err && err.name || "errore";
@@ -165,7 +173,7 @@
       micCap.port.postMessage("start");
       s.getAudioTracks().forEach(function (t) { t.addEventListener("ended", stopTake); });
       recTake = true; micT0 = Date.now(); btn.classList.add("on"); btn.setAttribute("aria-pressed", "true"); btn.setAttribute("aria-label", "ferma la registrazione");
-      btn.disabled = false; $("empty").hidden = true; setStatus("status", "", "");
+      btn.disabled = false; btn.classList.remove("call"); $("empty").hidden = true; hint(HINT.rec);
       micTick = setInterval(function () {
         var el = (Date.now() - micT0) / 1000;
         $("clock").textContent = clock(el) + " / " + clock(TAKE_S);
@@ -225,9 +233,9 @@
     region = [a0, b0]; peaksDirty = true;
     eng.port.postMessage({ buf: play }, [play.buffer]);
     eng.port.postMessage({ region: region });
-    $("empty").hidden = true;
-    setStatus("status", "", "");
-    $("desk").classList.remove("off"); $("sendbox").classList.remove("off"); $("play").disabled = false;
+    $("empty").hidden = true; $("recbtn").classList.remove("call");
+    hint(edited ? HINT.play : HINT.edit); handlePulse = performance.now();
+    $("pads").classList.remove("off"); $("play").disabled = false;
     sizeAll();
     startPlay();
   }
@@ -251,7 +259,7 @@
   }
 
   /* ---------- the stage (Collidoscope): wave, selection, playhead, grains ---------- */
-  var wave, wctx, peaks = null, peaksDirty = true, drag = null, parts = [];
+  var wave, wctx, peaks = null, peaksDirty = true, drag = null, parts = [], handlePulse = 0;
   function dpr() { return window.devicePixelRatio || 1; }
   function makePeaks() {
     var w = wave.width, n = take.length; peaks = new Float32Array(w);
@@ -305,10 +313,22 @@
     parts.forEach(function (p) { wctx.fillStyle = "rgba(255,122,77," + (p.life * 0.8).toFixed(3) + ")"; wctx.beginPath(); wctx.arc(p.x, p.y, p.r * (0.4 + 0.6 * p.life), 0, 7); wctx.fill(); });
     if (view.fr >= 0) { wctx.fillStyle = "#8fd3ff"; wctx.fillRect(view.fr * w - k, 0, 2 * k, h); }
     if (playing && view.ph >= 0) { wctx.fillStyle = "#fff1e8"; wctx.fillRect(view.ph * w - k / 2, 0, k * 1.5, h); }
+    wctx.fillStyle = "rgba(7,3,2,.62)"; wctx.fillRect(0, 0, xa, h); wctx.fillRect(xb, 0, w - xb, h);   // outside the loop: dimmed
+    var pul = handlePulse ? Math.max(0, 1 - (performance.now() - handlePulse) / 3500) : 0;
+    var sw = 1 + 0.35 * pul * (0.5 + 0.5 * Math.sin(performance.now() / 140));
+    wctx.font = "700 " + Math.round(11 * k) + "px Barlow973, " + "DIN Alternate, sans-serif"; wctx.textBaseline = "top";
     [xa, xb].forEach(function (hx, i) {
+      var gw = 18 * k * sw, gh = Math.min(h * 0.46, 46 * k) * sw, gx = i ? hx - gw : hx, gy = mid - gh / 2;
       wctx.fillStyle = "#f04a24"; wctx.fillRect(hx - k, 0, 2 * k, h);
-      var y0 = mid, s = i ? -1 : 1;
-      wctx.beginPath(); wctx.moveTo(hx, y0 - 14 * k); wctx.lineTo(hx + s * 10 * k, y0); wctx.lineTo(hx, y0 + 14 * k); wctx.closePath(); wctx.fill();
+      wctx.beginPath(); if (wctx.roundRect) wctx.roundRect(gx, gy, gw, gh, 4 * k); else wctx.rect(gx, gy, gw, gh); wctx.fill();
+      wctx.fillStyle = "rgba(7,3,2,.8)";                              // grip lines
+      for (var q = -1; q <= 1; q++) wctx.fillRect(gx + gw / 2 - 3 * k + (q + 1) * 2.5 * k, mid - gh * 0.25, 1 * k, gh * 0.5);
+      var lab = (i ? "fine " : "inizio ") + (region[i] / ctx.sampleRate).toFixed(1) + " s";
+      wctx.fillStyle = "#ffd7c9"; wctx.textAlign = i ? "right" : "left";
+      var tx = i ? hx - 4 * k : hx + 4 * k, tw = wctx.measureText(lab).width;
+      if (!i && tx + tw > xb - 30 * k) { wctx.textAlign = "right"; tx = hx - 4 * k; }
+      if (i && tx - tw < xa + 30 * k) { wctx.textAlign = "left"; tx = hx + 4 * k; }
+      wctx.fillText(lab, tx, 4 * k);
     });
   }
   function waveEvents() {
@@ -316,26 +336,33 @@
     function sx(e) { var r = wave.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width, 0, 1) * take.length; }
     wave.addEventListener("pointerdown", function (e) {
       if (!take || recTake) return;
-      var s = sx(e), px = take.length / wave.getBoundingClientRect().width, near = 22 * px;
+      var s = sx(e), px = take.length / wave.getBoundingClientRect().width, near = 30 * px;
       if (Math.abs(s - region[0]) < near && Math.abs(s - region[0]) <= Math.abs(s - region[1])) drag = { m: 0 };
       else if (Math.abs(s - region[1]) < near) drag = { m: 1 };
       else if (s > region[0] && s < region[1]) drag = { m: 2, off: s - region[0] };        // move the whole selection
       else drag = { m: s < region[0] ? 0 : 1 };
       try { wave.setPointerCapture(e.pointerId); } catch (x) {} move(s); e.preventDefault();
     });
-    wave.addEventListener("pointermove", function (e) { if (drag) move(sx(e)); });
+    wave.addEventListener("pointermove", function (e) {
+      if (drag) { move(sx(e)); return; }
+      if (!take) return;
+      var s = sx(e), near = 30 * take.length / wave.getBoundingClientRect().width;
+      wave.style.cursor = Math.min(Math.abs(s - region[0]), Math.abs(s - region[1])) < near ? "ew-resize" : (s > region[0] && s < region[1] ? "grab" : "default");
+    });
     ["pointerup", "pointercancel"].forEach(function (t) { wave.addEventListener(t, function () { drag = null; }); });
     function move(s) {
       var minL = Math.floor(0.05 * ctx.sampleRate), L = region[1] - region[0];
       if (drag.m === 0) region[0] = clamp(Math.floor(s), 0, region[1] - minL);
       else if (drag.m === 1) region[1] = clamp(Math.floor(s), region[0] + minL, take.length);
       else { var a = clamp(Math.floor(s - drag.off), 0, take.length - L); region = [a, a + L]; }
-      eng.port.postMessage({ region: region }); if (!playing) frame();
+      eng.port.postMessage({ region: region }); handlePulse = 0;
+      if (!edited) { edited = true; hint(HINT.play); }
+      if (!playing) frame();
     }
   }
 
   /* ---------- the squares: drawing and touch ---------- */
-  var padEls = {}, t0 = performance.now();
+  var padEls = {}, PM = 18;                       // inner margin (CSS px): a dot on the edge stays whole
   function buildPads() {
     var tabs = $("tabs"), box = $("pads");
     PADS.forEach(function (p, i) {
@@ -348,10 +375,13 @@
       head.appendChild(nm); head.appendChild(val);
       var cv = document.createElement("canvas"); cv.className = "pad"; cv.tabIndex = 0; cv.setAttribute("role", "slider");
       cv.setAttribute("aria-label", p.id + ": orizzontale " + p.x.join("–") + ", verticale " + p.y.join("–"));
-      page.appendChild(head); page.appendChild(cv); box.appendChild(page);
+      page.appendChild(head); page.appendChild(cv); box.insertBefore(page, $("sendpage"));
       padEls[p.id] = { page: page, cv: cv, c: cv.getContext("2d"), val: val, trail: [], fx: [] };
       padEvents(p);
     });
+    var sb = document.createElement("button"); sb.type = "button"; sb.textContent = "invia"; sb.className = "send";
+    sb.addEventListener("click", function () { box.scrollTo({ left: $("sendpage").offsetLeft - box.offsetLeft, behavior: "smooth" }); });
+    tabs.appendChild(sb);
     box.addEventListener("scroll", function () {
       var i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
       Array.prototype.forEach.call(tabs.children, function (b, k) { b.setAttribute("aria-current", k === i ? "true" : "false"); });
@@ -368,7 +398,7 @@
   }
   function padEvents(p) {
     var e = padEls[p.id], cv = e.cv, down = false, lastTap = 0, lastXY = [0, 0];
-    function at(ev) { var r = cv.getBoundingClientRect(); padMove(p, (ev.clientX - r.left) / r.width, 1 - (ev.clientY - r.top) / r.height, true); }
+    function at(ev) { var r = cv.getBoundingClientRect(), m = PM; padMove(p, (ev.clientX - r.left - m) / (r.width - 2 * m), 1 - (ev.clientY - r.top - m) / (r.height - 2 * m), true); }
     cv.addEventListener("pointerdown", function (ev) {
       var now = performance.now();
       if (now - lastTap < 320 && Math.hypot(ev.clientX - lastXY[0], ev.clientY - lastXY[1]) < 30) {   // double tap: back to rest
@@ -389,7 +419,7 @@
   function drawPad(p, now) {
     var e = padEls[p.id], cv = e.cv, c = e.c, w = cv.width, h = cv.height, k = dpr();
     if (!w) return;
-    var x = pos[p.id][0] * w, y = (1 - pos[p.id][1]) * h, act = playing ? 1 : 0.35;
+    var m = PM * k, x = m + pos[p.id][0] * (w - 2 * m), y = m + (1 - pos[p.id][1]) * (h - 2 * m), act = playing ? 1 : 0.35;
     c.clearRect(0, 0, w, h); c.fillStyle = COL.bg; c.fillRect(0, 0, w, h);
     if (p.id === "grani") {
       for (var i = 1; i < 6; i++) { c.fillStyle = COL.line; c.fillRect(0, Math.round(h * i / 6), w, k); c.fillRect(Math.round(w * i / 6), 0, k, h); }
@@ -403,7 +433,7 @@
       });
     } else if (p.id === "nastro") {
       for (var s = -12; s <= 12; s++) {
-        var yy = (0.5 - s / 24) * h, strong = s === 0 || s % 12 === 0 || Math.abs(s) === 7 || Math.abs(s) === 5;
+        var yy = m + (0.5 - s / 24) * (h - 2 * m), strong = s === 0 || s % 12 === 0 || Math.abs(s) === 7 || Math.abs(s) === 5;
         c.fillStyle = s === 0 ? "rgba(201,54,26,.6)" : strong ? COL.line2 : COL.line; c.fillRect(0, Math.round(yy), w, s === 0 ? 2 * k : k);
       }
       c.fillStyle = "rgba(201,54,26,.5)"; c.fillRect(Math.round(w / 2), 0, k, h);
@@ -433,7 +463,7 @@
     e.trail = e.trail.filter(function (q) { return now - q[2] < 1400; });
     e.trail.forEach(function (q) {
       c.fillStyle = "rgba(240,74,36," + ((1 - (now - q[2]) / 1400) * 0.3).toFixed(3) + ")";
-      c.beginPath(); c.arc(q[0] * w, (1 - q[1]) * h, 5 * k, 0, 7); c.fill();
+      c.beginPath(); c.arc(m + q[0] * (w - 2 * m), m + (1 - q[1]) * (h - 2 * m), 5 * k, 0, 7); c.fill();
     });
     // axis words inside the square
     c.font = "700 " + Math.round(11 * k) + "px " + getComputedStyle(document.body).getPropertyValue("--din").split(",")[0] + ", Barlow973, sans-serif";
@@ -456,7 +486,7 @@
     raf = 0; var dt = last ? Math.min(64, now - last) : 16; last = now;
     drawWave(dt);
     PADS.forEach(function (p) { drawPad(p, now); });
-    var busyAnim = playing || recTake || parts.length || PADS.some(function (p) { var e = padEls[p.id]; return e.trail.length || e.fx.length; });
+    var busyAnim = playing || recTake || parts.length || (handlePulse && now - handlePulse < 3600) || PADS.some(function (p) { var e = padEls[p.id]; return e.trail.length || e.fx.length; });
     if (busyAnim) { idle = 0; frame(); } else last = 0;
   }
   function sizeAll() {
@@ -472,7 +502,7 @@
   var busy = 0, sent = false;
   function canSend() {
     var has = ringN > 0.5 * (ctx ? ctx.sampleRate : 48000);
-    $("send").disabled = !(take && OPEN && $("ok").checked && !busy);
+    $("send").disabled = !(take && OPEN && !busy);
     $("keep").disabled = !(take && has);
   }
   function captured() {                           // the last send_s seconds that played, edges faded
@@ -505,14 +535,14 @@
   }
   function fields() {
     var o = {};
-    Array.prototype.forEach.call(document.querySelectorAll("#sendbox [data-meta]"), function (el) { o[el.getAttribute("data-meta")] = String(el.value || "").trim(); });
+    o.titolo = String($("titolo").value || "").trim();
     return o;
   }
   function send() {
     if (!take || busy) return;
     if (ringN < ctx.sampleRate) { setStatus("sendstatus", "err", "Suona ancora qualche secondo: parte quello che hai appena suonato."); return; }
     var sub = KIND + "-" + S.rid(), cap2 = captured(), files = [{ part: "loop", blob: wav(cap2, ctx.sampleRate), dur: cap2[0].length / ctx.sampleRate }];
-    if ($("orig").checked) files.push({ part: "originale", blob: wav([take], ctx.sampleRate), dur: take.length / ctx.sampleRate });
+    files.push({ part: "originale", blob: wav([take], ctx.sampleRate), dur: take.length / ctx.sampleRate });
     if (files.some(function (f) { return f.blob.size > MAX; })) { setStatus("sendstatus", "err", "Il file supera " + (S.C.MAX_MB || 25) + " MB."); return; }
     busy++; canSend(); setStatus("sendstatus", "work", "invio in corso, non chiudere la pagina…"); S.bar($("sendbar"), 0.1);
     var meta0 = Object.assign(fields(), { kind: KIND, invito: KIND, submission: sub, fonte: takeSrc, file_originale: takeName,
@@ -527,6 +557,7 @@
     });
     chain.then(function () {
       sent = true; setStatus("sendstatus", "ok", "Ricevuto, grazie. Puoi continuare a suonare e mandarne un altro.");
+      $("send").classList.add("done"); setTimeout(function () { $("send").classList.remove("done"); }, 2500);
     }, function (err) {
       S.bar($("sendbar"), null);
       setStatus("sendstatus", "err", (done ? "Il loop è arrivato, il suono di partenza no: " : "Non confermato: ") + err.message + ". Riprova.");
@@ -542,17 +573,19 @@
 
   /* ---------- wiring ---------- */
   document.addEventListener("DOMContentLoaded", function () {
-    $("closed").hidden = OPEN;
-    $("takemax").textContent = TAKE_S; $("sendmax").textContent = SEND_S;
+    $("sendmax").textContent = SEND_S;
+    if (!OPEN) setStatus("sendstatus", "", "L’invio non è ancora aperto: puoi già suonare e scaricare il tuo loop.");
+    hint(HINT.start); $("recbtn").classList.add("call");
     buildPads(); waveEvents();
     $("recbtn").addEventListener("click", function () { if (recTake) stopTake(); else startTake(); });
     $("file").addEventListener("change", function () { loadFile(this.files[0]); this.value = ""; });
     $("play").addEventListener("click", function () { if (playing) stopPlay(); else startPlay(); });
-    $("ok").addEventListener("change", canSend);
+    $("titolo").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); this.blur(); if (!$("send").disabled) send(); } });
     $("send").addEventListener("click", send);
     $("keep").addEventListener("click", keep);
     setInterval(function () { if (take) canSend(); }, 1000);
     window.addEventListener("resize", sizeAll);
+    if (window.ResizeObserver) new ResizeObserver(function () { sizeAll(); }).observe($("pads"));
     sizeAll();
     window.addEventListener("beforeunload", function (e) {
       if (busy || recTake || (take && !sent && ringN > 0)) { e.preventDefault(); e.returnValue = ""; }
