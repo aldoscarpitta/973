@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>loop — 97.3</title>
-<meta name="description" content="Registra un suono, fanne un loop, suonalo con grani, eco e riverbero, e invialo: diventa materiale per le composizioni e le improvvisazioni di Aldo Scarpitta.">
+<meta name="description" content="Registra un suono, fanne un loop, trasformalo con le dita. Quando ti piace, invialo.">
 <meta name="author" content="Aldo Scarpitta">
 <meta name="theme-color" content="#070302">
 <meta property="og:title" content="loop · 97.3">
-<meta property="og:description" content="Un suono, un loop, i grani. Suonalo e mandalo: entra nelle composizioni e nelle improvvisazioni di Aldo Scarpitta.">
+<meta property="og:description" content="Un suono, un loop, quattro quadrati da suonare con le dita.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/loop.css">
@@ -19,7 +19,7 @@ window.R973_LOOP = {
   kind: "loop",
   room: "loop",          // drop box room: kept apart from "radio" (the contributors' soundscape)
   take_s: 30,            // longest sound to loop
-  version_s: 45          // longest recorded version (WAV stereo: 45 s ≈ 8.6 MB at 48 kHz)
+  send_s: 30             // what is sent: the last N seconds that played (WAV stereo: 30 s ≈ 5.8 MB at 48 kHz)
 };
 </script>
 <script src="assets/send.js" defer></script>
@@ -37,76 +37,50 @@ window.R973_LOOP = {
   </ul></nav>
 </header>
 
-<main class="page lp" id="loop">
-  <h1>loop</h1>
-  <p class="lede">Registra un suono, fanne un loop, suonalo con i grani, l’eco e il riverbero. Poi registra la tua versione e inviala: diventa materiale per le composizioni e le improvvisazioni di Aldo Scarpitta.</p>
-  <p class="closed" id="closed" hidden>L’invio non è ancora aperto: puoi già registrare e suonare.</p>
-  <p class="closed" id="nosupport" hidden>Questo browser non riesce a far suonare la pagina. Usa Chrome, Firefox o Safari aggiornati.</p>
+<main class="lp" id="loop">
+  <div class="intro">
+    <h1>loop</h1>
+    <p class="lede">Registra un suono, fanne un loop, trasformalo con le dita. Quando ti piace, invialo.</p>
+    <p class="closed" id="closed" hidden>L’invio non è ancora aperto: puoi già registrare e suonare.</p>
+    <p class="closed" id="nosupport" hidden>Questo browser non riesce a far suonare la pagina. Usa Chrome, Firefox o Safari aggiornati.</p>
+  </div>
 
-  <!-- 1 -->
-  <section class="step" id="s1">
-    <h2><span class="n">1</span>un suono</h2>
-    <div class="s1row">
-      <button type="button" class="recbtn take1" id="takebtn" aria-pressed="false"><span class="halo"></span><span class="lbl" id="takelbl">tocca per<br>registrare</span></button>
-      <div class="s1side">
-        <p class="small">Fino a <span id="takemax">30</span> secondi: una voce, un oggetto, un luogo, uno strumento.</p>
-        <label class="filebtn"><input type="file" id="file" accept="audio/*,video/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.opus,.m4a,.aac,.caf,.webm"><span>oppure scegli un file</span></label>
-        <p class="status" id="s1status" role="status"></p>
+  <!-- the stage: always in sight -->
+  <section class="stage" id="stage" aria-label="il suono">
+    <button type="button" class="sbtn rb" id="recbtn" aria-pressed="false" aria-label="registra"><span class="ico"></span></button>
+    <div class="wavebox">
+      <canvas id="wave" aria-label="il suono: trascina dentro la parte chiara per spostarla, trascina i bordi per allungarla o accorciarla"></canvas>
+      <div class="empty" id="empty">
+        <span id="emptytxt">tocca il cerchio e registra, fino a <b id="takemax">30</b> secondi</span>
+        <label class="filelink"><input type="file" id="file" accept="audio/*,video/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.opus,.m4a,.aac,.caf,.webm"><span>oppure scegli un file</span></label>
       </div>
+      <span class="clock" id="clock" aria-live="polite"></span>
     </div>
+    <button type="button" class="sbtn pb" id="play" aria-pressed="false" aria-label="suona" disabled><span class="ico"></span></button>
+  </section>
+  <p class="status" id="status" role="status"></p>
+
+  <!-- four squares -->
+  <section class="desk off" id="desk" aria-label="i quadrati">
+    <nav class="tabs" id="tabs" aria-label="quadrati"></nav>
+    <div class="pads" id="pads"></div>
+    <p class="small padhint">Scorri di lato per gli altri quadrati. Doppio tocco su un quadrato: torna com’era.</p>
   </section>
 
-  <!-- 2 -->
-  <section class="step" id="s2" hidden>
-    <h2><span class="n">2</span>suona</h2>
-    <div class="wave">
-      <canvas id="wave" aria-label="forma d’onda: trascina le due maniglie per scegliere il pezzo che gira"></canvas>
-    </div>
-    <p class="small hint">Trascina le maniglie per scegliere il pezzo che gira. I punti sono i grani.</p>
-
-    <div class="transport">
-      <button type="button" class="tbtn play" id="play" aria-pressed="false">suona</button>
-      <button type="button" class="tbtn" id="freeze" aria-pressed="false" title="il suono si ferma in un punto e continua a vibrare">congela</button>
-      <button type="button" class="tbtn" id="hold" aria-pressed="false" title="l’eco continua a ripetere quello che ha, senza prendere altro">tieni l’eco</button>
-      <button type="button" class="tbtn ghost" id="dice">sorprendimi</button>
-      <button type="button" class="tbtn ghost" id="reset">azzera</button>
-    </div>
-
-    <div class="desk">
-      <div class="padbox">
-        <div class="padlbl"><span>grani</span><span id="padval"></span></div>
-        <canvas id="pad" tabindex="0" role="slider" aria-label="grani: orizzontale la lunghezza, verticale l’altezza"></canvas>
-        <div class="padax"><span>corti</span><span>lunghi</span></div>
-        <p class="small">In alto più acuto, in basso più grave, al centro com’è.</p>
-      </div>
-      <div class="knobs" id="knobs"></div>
-    </div>
-  </section>
-
-  <!-- 3 -->
-  <section class="step" id="s3" hidden>
-    <h2><span class="n">3</span>la tua versione</h2>
-    <p class="small">Premi, suona, premi di nuovo per fermare (al massimo <span id="vermax">45</span> secondi). Registra quello che esce, mentre muovi i comandi.</p>
-    <div class="s3row">
-      <button type="button" class="recbtn ver" id="verbtn" aria-pressed="false"><span class="halo"></span><span class="lbl" id="verlbl">registra</span></button>
-      <div class="take" id="vertake" hidden>
-        <audio id="veraudio" controls preload="metadata"></audio>
-        <button type="button" class="redo" id="verredo">cancella e rifalla</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4 -->
-  <section class="step" id="s4" hidden>
-    <h2><span class="n">4</span>invia</h2>
-    <div class="row fields">
+  <section class="send off" id="sendbox">
+    <h2>invia</h2>
+    <p class="small">Parte quello che hai suonato negli ultimi <span id="sendmax">30</span> secondi.</p>
+    <div class="fields">
       <label class="f"><span>titolo <i>(facoltativo)</i></span><input type="text" data-meta="titolo" maxlength="160"></label>
       <label class="f"><span>firma <i>(facoltativo)</i></span><input type="text" data-meta="firma" maxlength="120" placeholder="come vuoi essere citato"></label>
       <label class="f wide"><span>che suono è <i>(facoltativo)</i></span><input type="text" data-meta="nota" maxlength="300" placeholder="cosa hai registrato, dove"></label>
     </div>
-    <label class="consent"><input type="checkbox" id="orig" checked><span>Invia anche il suono di partenza, senza effetti.</span></label>
+    <label class="consent"><input type="checkbox" id="orig" checked><span>Invia anche il suono di partenza, senza trasformazioni.</span></label>
     <label class="consent"><input type="checkbox" id="ok"><span>Il suono è mio, o ho il diritto di usarlo. Aldo Scarpitta può usarlo in composizioni, improvvisazioni e trasmissioni, citando la firma se c’è.</span></label>
-    <button type="button" class="btn" id="send" disabled>invia</button>
+    <div class="sendrow">
+      <button type="button" class="btn" id="send" disabled>invia</button>
+      <button type="button" class="keep" id="keep" disabled>scarica il tuo loop</button>
+    </div>
     <div class="bar" id="sendbar" hidden><i></i></div>
     <p class="status" id="sendstatus" role="status"></p>
     <p class="small recnote">Se nella registrazione ci sono altre voci, chiedi prima se sono d’accordo. Meglio non dire cognomi né indirizzi. <a href="privacy.html">Informativa privacy</a></p>
