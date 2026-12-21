@@ -27,7 +27,7 @@ window.R973_LOOP = {
 <script src="assets/send.js" defer></script>
 <script src="assets/loop.js" defer></script>
 </head>
-<body class="app">
+<body class="app fresh">
 <div class="ground" aria-hidden="true"></div>
 
 <header class="appbar">
@@ -40,6 +40,7 @@ window.R973_LOOP = {
   <div class="wavebox">
     <canvas id="wave" aria-label="il suono: trascina le maniglie per scegliere inizio e fine, trascina la parte chiara per spostarla"></canvas>
     <div class="empty" id="empty">
+      <span class="bigcue">tocca il cerchio rosso per registrare<br><small>fino a <b id="takemax">30</b> secondi</small></span>
       <label class="filelink"><input type="file" id="file" accept="audio/*,video/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.opus,.m4a,.aac,.caf,.webm"><span>oppure scegli un file</span></label>
     </div>
     <span class="clock" id="clock" aria-live="polite"></span>
@@ -64,6 +65,12 @@ window.R973_LOOP = {
     </div>
   </div>
 </main>
-<nav class="tabs" id="tabs" aria-label="pagine"></nav>
+<nav class="tabs" id="tabs" aria-label="pagine">
+  <div class="steps">
+    <span class="cap">modifica</span>
+    <div class="pills" id="pills" role="tablist"></div>
+  </div>
+  <button type="button" class="go" id="gosend">invia <span aria-hidden="true">→</span></button>
+</nav>
 </body>
 </html>
