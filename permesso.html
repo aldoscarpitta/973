@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>permesso — 97.3</title>
-<meta name="description" content="Hai dato un suono a 97.3? Dicci se a gennaio può andare online su 973.live.">
+<meta name="description" content="Il permesso per il tuo suono su 973.live.">
 <meta name="author" content="Aldo Scarpitta">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#070302">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
@@ -27,37 +28,31 @@
 
 <main class="page">
   <h1>permesso</h1>
-  <p class="lede">A dicembre il tuo suono era per la radio FM, che dalla torre arrivava a pochi chilometri. Dal 9 gennaio al 1° febbraio 97.3 è una web radio temporanea: online ascolta chiunque, da ovunque. Per questo te lo chiediamo di nuovo.</p>
 
-  <section class="box" id="rispondi" aria-labelledby="h-risp">
-    <h2 id="h-risp">rispondi qui</h2>
-    <form id="permform" novalidate>
-      <div class="row">
-        <label class="f"><span>chi sei</span><input type="text" name="chi" maxlength="160" autocomplete="name" placeholder="nome e cognome, o il nome del gruppo" required></label>
-        <label class="f"><span>email o telefono</span><input type="text" name="contatto" maxlength="160" placeholder="non viene pubblicato" required></label>
-      </div>
-      <label class="f" style="margin-top:.9rem"><span>di quale suono parliamo</span><textarea name="suono" maxlength="800" rows="3" placeholder="il titolo, il giorno in cui l’hai mandato, o che cosa si sente. Se sono più di uno, elencali." required></textarea></label>
-
-      <fieldset class="ask" data-ask="gennaio">
-        <legend>1. Può stare su 973.live, nella radio e nella libreria, fino al 1° febbraio 2027?</legend>
-        <label><input type="radio" name="gennaio" value="sì"> sì</label>
-        <label><input type="radio" name="gennaio" value="no"> no</label>
-      </fieldset>
-      <fieldset class="ask" data-ask="permanente">
-        <legend>2. Se 97.3 diventerà un archivio sonoro permanente sul web, può restare anche lì?</legend>
-        <label><input type="radio" name="permanente" value="sì"> sì</label>
-        <label><input type="radio" name="permanente" value="no"> no</label>
-        <p class="small">Per ora è solo una possibilità. Se nasce, prima ti scriviamo e ti diciamo chi lo gestisce.</p>
-      </fieldset>
-
-      <label class="f" style="margin-top:1.4rem"><span>il nome accanto al suono <i>(facoltativo: lascia vuoto se non lo vuoi)</i></span><input type="text" name="nome" maxlength="160" placeholder="come vuoi essere citato"></label>
-      <label class="f" style="margin-top:.9rem"><span>a chi altro dobbiamo chiedere <i>(facoltativo: autori, altri musicisti, etichetta, SIAE, chi si sente)</i></span><input type="text" name="altri" maxlength="400"></label>
-      <p class="small">Sul sito i suoni si ascoltano e basta, non c’è un tasto per scaricarli; chi ascolta online, però, può sempre registrare. Se si sente la voce di un minore, serve il sì di chi ne ha la responsabilità.</p>
-      <button class="btn" type="submit">invia la risposta</button>
-      <p class="status" role="status"></p>
-      <p class="small">Se cambi idea, anche dopo, torna qui e rispondi di nuovo: vale l’ultima risposta. Senza una risposta il suono resta fuori. <a href="privacy.html">Informativa privacy</a></p>
-    </form>
+  <section id="nolink">
+    <p class="lede">Questa pagina si apre dal link che ti abbiamo mandato per il tuo suono. Se non si apre bene, <a href="progetto.html#reclami">scrivici</a>.</p>
+    <p class="lede">Hai mandato un suono di tua iniziativa? Qui non devi fare niente. Se non vuoi che si senta online, <a href="progetto.html#reclami">scrivici</a>: basta dire più o meno che cosa si sente.</p>
   </section>
+
+  <form id="permform" style="max-width:44rem" novalidate hidden>
+    <p class="lede">Dal 9 gennaio al 1° febbraio 97.3 è una web radio temporanea. Online ti può sentire chiunque, da ovunque: per questo te lo chiediamo di nuovo.</p>
+    <h2 id="suono"></h2>
+    <fieldset class="ask" data-ask="gennaio">
+      <legend>Può stare su 973.live fino al 1° febbraio 2027?</legend>
+      <label><input type="radio" name="gennaio" value="sì"> sì</label>
+      <label><input type="radio" name="gennaio" value="no"> no</label>
+    </fieldset>
+    <fieldset class="ask" data-ask="permanente">
+      <legend>Se un giorno nasce un archivio sonoro permanente sul web, può restare anche lì?</legend>
+      <label><input type="radio" name="permanente" value="sì"> sì</label>
+      <label><input type="radio" name="permanente" value="no"> no</label>
+    </fieldset>
+    <label class="f" style="margin-top:1.4rem"><span>il tuo nome</span><input type="text" name="chi" maxlength="160" autocomplete="name" required></label>
+    <label class="f" style="margin-top:.9rem"><span>vuoi aggiungere qualcosa? <i>(facoltativo)</i></span><textarea name="nota" maxlength="1000" rows="2" placeholder="come vuoi essere citato, chi altro dobbiamo sentire"></textarea></label>
+    <button class="btn" type="submit">invia</button>
+    <p class="status" role="status"></p>
+    <p class="small">Si ascolta e basta, non c’è un tasto per scaricare; chi ascolta online, però, può sempre registrare. Se cambi idea, riapri il link: vale l’ultima risposta. Senza risposta, il suono resta fuori. <a href="privacy.html">Informativa privacy</a></p>
+  </form>
 </main>
 </body>
 </html>
