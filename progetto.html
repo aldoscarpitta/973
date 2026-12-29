@@ -9,8 +9,6 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script src="config.js"></script>
-<script src="data/palinsesto.js"></script>
-<script src="assets/common.js" defer></script>
 <script src="assets/reclami.js" defer></script>
 </head>
 <body>
@@ -23,7 +21,6 @@
     <li><a href="palinsesto.html">palinsesto</a></li>
     <li><a href="progetto.html" aria-current="page">progetto</a></li>
   </ul></nav>
-  <p class="now-mini"><span class="dot" data-now-dot></span><span class="din" data-now-label></span> &nbsp; <span data-now-file></span></p>
 </header>
 
 <main class="page">
@@ -36,20 +33,20 @@
   <dl class="facts">
     <div><dt>frequenza</dt><dd>97.3 FM</dd></div>
     <div><dt>dove</dt><dd>Torre del Castello Aldobrandesco, Arcidosso (GR)</dd></div>
-    <div><dt>quando</dt><dd>dal 5 dicembre 2026, ore 18:00, al 27 dicembre, ore 02:00</dd></div>
-    <div><dt>partecipa</dt><dd><a href="contribuisci.html">affida un suono alla torre</a></dd></div>
+    <div><dt>in onda</dt><dd>dal 5 dicembre 2026, ore 18:00, al 28 dicembre, ore 19:00</dd></div>
+    <div><dt>a gennaio</dt><dd>web radio temporanea su 973.live, da sabato 9 gennaio 2027, ore 18:00</dd></div>
+    <div><dt>partecipa</dt><dd><a href="contribuisci.html">manda un suono</a></dd></div>
   </dl>
 
   <section class="box" id="reclami" aria-labelledby="h-rec">
     <h2 id="h-rec">reclami e suggerimenti</h2>
-    <p class="lede">Un’idea per la radio, qualcosa che non va, il segnale che disturba la tua radio, un tuo contributo da ritirare: scrivi qui. Puoi anche non firmarti.</p>
+    <p class="lede">Un’idea per la radio, qualcosa che non va, un tuo contributo da ritirare: scrivi qui. Puoi anche non firmarti.</p>
     <form id="msgform" novalidate>
       <div class="row">
         <label class="f"><span>di cosa si tratta</span>
           <select name="tipo">
             <option value="suggerimento">un suggerimento</option>
             <option value="reclamo">un reclamo</option>
-            <option value="ricezione">disturbi di ricezione</option>
             <option value="ritiro">ritirare un mio contributo</option>
             <option value="altro">altro</option>
           </select>

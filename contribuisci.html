@@ -4,14 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>contribuisci — 97.3</title>
-<meta name="description" content="Affida un suono alla torre di Arcidosso: va in onda su 97.3 FM.">
+<meta name="description" content="Manda un suono o un album a 97.3, web radio temporanea: a gennaio si ascolta su 973.live.">
 <meta name="author" content="Aldo Scarpitta">
 <meta name="theme-color" content="#070302">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
 <script src="config.js"></script>
-<script src="data/palinsesto.js"></script>
-<script src="assets/common.js" defer></script>
 <script src="assets/send.js" defer></script>
 <script src="assets/contribuisci.js" defer></script>
 </head>
@@ -25,55 +23,47 @@
     <li><a href="palinsesto.html">palinsesto</a></li>
     <li><a href="progetto.html">progetto</a></li>
   </ul></nav>
-  <p class="now-mini"><span class="dot" data-now-dot></span><span class="din" data-now-label></span> &nbsp; <span data-now-file></span></p>
 </header>
 
 <main class="page">
   <h1>contribuisci</h1>
-  <p class="lede">La torre trasmette quello che il territorio le affida. Quello che invii va in onda così com’è, senza selezione, e resta nell’archivio della radio.</p>
-  <p class="closed" id="closed" hidden>L’invio non è ancora aperto: apre prima del 5 dicembre.</p>
+  <p class="lede">A gennaio 97.3 è una web radio temporanea. Ascoltiamo quello che mandi e poi lo mettiamo nella libreria di 973.live, dove si può sentire da ovunque.</p>
+  <p class="small">Ci hai dato un suono a dicembre? <a href="permesso.html">Dicci se può andare online</a>.</p>
+  <p class="closed" id="closed" hidden>In questo momento non riceviamo suoni.</p>
 
-  <div class="options single">
-
-    <section class="opt" id="invia">
-      <button type="button" aria-expanded="false" aria-controls="p-invia"><span class="n">01</span>invia un suono<span class="arr">→</span></button>
-      <div class="panel" id="p-invia" hidden>
-        <p class="hint">Qualsiasi cosa tu voglia affidare alla torre: una registrazione sul campo, una poesia letta, un racconto, un’intervista, un album, uno spettacolo. Uno o più file (fino a <span data-maxmb>25</span> MB ciascuno), oppure un link.</p>
-        <form data-kind="invio" novalidate>
-          <label class="drop"><input type="file" name="file" multiple accept="audio/*,video/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf,.amr,.3gp,.webm,.mkv"><span><b>scegli uno o più file</b> o trascinali qui</span></label>
-          <ul class="files"></ul>
-          <label class="f"><span>oppure un link <i>(Google Drive, WeTransfer, Dropbox…)</i></span><input type="url" name="link" maxlength="500" placeholder="https://"></label>
-          <p class="small drivehint" hidden>Su Google Drive imposta la condivisione su “Chiunque abbia il link”, altrimenti non riusciamo ad aprirlo.</p>
-          <div class="row" style="margin-top:.9rem">
-            <label class="f"><span>che cos’è <i>(facoltativo)</i></span><input type="text" name="cosa" maxlength="120" list="cose" placeholder="una poesia, un album…"></label>
-            <label class="f"><span>titolo <i>(facoltativo)</i></span><input type="text" name="titolo" maxlength="160"></label>
-            <label class="f"><span>firma <i>(facoltativo)</i></span><input type="text" name="firma" maxlength="120" placeholder="autore, artista, come vuoi essere citato"></label>
-          </div>
-          <datalist id="cose">
-            <option value="una registrazione sul campo"><option value="una poesia letta"><option value="un racconto">
-            <option value="un’intervista"><option value="un album"><option value="un brano musicale">
-            <option value="uno spettacolo teatrale"><option value="un DJ set"><option value="una voce, un messaggio">
-          </datalist>
-          <div class="row" style="margin-top:.9rem">
-            <label class="f"><span>dove è stato registrato <i>(facoltativo)</i></span><input type="text" name="luogo" maxlength="160"></label>
-            <label class="f"><span>giorno <i>(facoltativo)</i></span><input type="date" name="data"></label>
-            <label class="f"><span>ora <i>(facoltativo)</i></span><input type="time" name="ora"></label>
-          </div>
-          <div class="row" style="margin-top:.9rem">
-            <label class="f"><span>contatto <i>(facoltativo: email o telefono, se vuoi essere ricontattato)</i></span><input type="text" name="contatto" maxlength="160"></label>
-          </div>
-          <label class="f" style="margin-top:.9rem"><span>note <i>(facoltativo: crediti, scaletta, cosa preferisci che vada in onda)</i></span><textarea name="note" maxlength="2000"></textarea></label>
-          <label class="consent"><input type="checkbox" name="diritti"><span>È mio, o ho il permesso di chi ne ha i diritti (autori, interpreti, chi si sente nella registrazione), e accetto che vada in onda su 97.3 e resti nell’archivio della radio.</span></label>
-          <button class="btn" type="submit">invia</button>
-          <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
-        </form>
+  <section class="box" id="invia" aria-labelledby="h-invia">
+    <h2 id="h-invia">invia un suono o un album</h2>
+    <p class="small" style="margin-bottom:1rem">Una registrazione sul campo, una poesia letta, un racconto, un’intervista, un album, uno spettacolo. Uno o più file (fino a <span data-maxmb>25</span> MB ciascuno), oppure un link.</p>
+    <form data-kind="invio" novalidate>
+      <label class="drop"><input type="file" name="file" multiple accept="audio/*,video/*,.wav,.aif,.aiff,.flac,.mp3,.ogg,.oga,.opus,.m4a,.aac,.caf,.amr,.3gp,.webm,.mkv"><span><b>scegli uno o più file</b> o trascinali qui</span></label>
+      <ul class="files"></ul>
+      <label class="f"><span>oppure un link <i>(Google Drive, WeTransfer, Dropbox…)</i></span><input type="url" name="link" maxlength="500" placeholder="https://"></label>
+      <p class="small drivehint" hidden>Su Google Drive imposta la condivisione su “Chiunque abbia il link”, altrimenti non riusciamo ad aprirlo.</p>
+      <div class="row" style="margin-top:.9rem">
+        <label class="f"><span>che cos’è <i>(facoltativo)</i></span><input type="text" name="cosa" maxlength="120" list="cose" placeholder="una poesia, un album…"></label>
+        <label class="f"><span>titolo <i>(facoltativo)</i></span><input type="text" name="titolo" maxlength="160"></label>
+        <label class="f"><span>firma <i>(facoltativo)</i></span><input type="text" name="firma" maxlength="120" placeholder="autore, artista, come vuoi essere citato"></label>
       </div>
-    </section>
-
-    <section class="opt go">
-      <a href="registra.html"><span class="n">02</span>registra ora<span class="dot"></span><span class="arr">→</span></a>
-    </section>
-  </div>
+      <datalist id="cose">
+        <option value="una registrazione sul campo"><option value="una poesia letta"><option value="un racconto">
+        <option value="un’intervista"><option value="un album"><option value="un brano musicale">
+        <option value="uno spettacolo teatrale"><option value="un DJ set"><option value="una voce, un messaggio">
+      </datalist>
+      <div class="row" style="margin-top:.9rem">
+        <label class="f"><span>dove è stato registrato <i>(facoltativo)</i></span><input type="text" name="luogo" maxlength="160"></label>
+        <label class="f"><span>giorno <i>(facoltativo)</i></span><input type="date" name="data"></label>
+        <label class="f"><span>ora <i>(facoltativo)</i></span><input type="time" name="ora"></label>
+      </div>
+      <label class="f" style="margin-top:.9rem"><span>note <i>(facoltativo: crediti, scaletta)</i></span><textarea name="note" maxlength="2000"></textarea></label>
+      <label class="f" style="margin-top:.9rem"><span>contatto <i>(facoltativo)</i></span><input type="text" name="contatto" maxlength="160" placeholder="email o telefono"></label>
+      <p class="small">Serve a ritrovarti se vuoi togliere il suono o se nasce l’archivio permanente. Non viene pubblicato.</p>
+      <label class="consent"><input type="checkbox" name="diritti"><span data-consenso="gennaio">Il suono è mio, oppure ho il permesso di chi ne ha i diritti: autori, interpreti e chiunque si senta nella registrazione. Accetto che si ascolti su 973.live fino al 1° febbraio 2027.</span></label>
+      <label class="consent"><input type="checkbox" name="permanente"><span><span data-consenso="permanente">Se 97.3 diventerà un archivio sonoro permanente sul web, il mio suono può restarci.</span> <span style="color:var(--text-2)">(facoltativo: per ora è solo una possibilità)</span></span></label>
+      <p class="small">Se si sente la voce di un minore, serve anche il sì di chi ne ha la responsabilità.</p>
+      <button class="btn" type="submit">invia</button>
+      <div class="bar" hidden><i></i></div><p class="status" role="status"></p>
+    </form>
+  </section>
 
   <p class="small terms" data-terms></p>
 </main>

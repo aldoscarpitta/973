@@ -3,7 +3,9 @@
  * console; a block without one shows its category's name (v7.2), or "?". Modes are never shown. Hour labels sit on the hour lines.
  * v8 (11 Dec): zoom. Every position is a CSS calc of --ppm (pixels per minute) and --cw (column width), so zooming only
  * changes two variables on .tl: two fingers on a phone, ctrl/⌘ + wheel or trackpad pinch on a computer, the − + buttons,
- * keys + − 0. The point under the fingers / pointer stays put. "Schermo intero" opens the grid over the whole screen. */
+ * keys + − 0. The point under the fingers / pointer stays put. "Schermo intero" opens the grid over the whole screen.
+ * v9 (29 Dec): the radio is off. The page is the fixed record of the December programme: no "adesso", no current block or line,
+ * no suggestions; the last day and the closing time come from the data. */
 (function () {
   "use strict";
   var R = window.R973, HOUR = R.HOUR, DAY = 24 * HOUR, BL = R.BLOCKS;
@@ -51,7 +53,7 @@
       });
       h += "<div class='tl-col' data-d='" + d + "' style='--pad:" + PAD + "px'>" + col + "</div>";
     }
-    h += "<div class='tl-now' id='nowline' hidden><i>ora</i></div></div></div>";
+    h += "</div></div>";
     grid.innerHTML = h;
     BL.forEach(function (b, k) {
       var p = R.parts(b.s);
@@ -88,14 +90,14 @@
     $("readout").innerHTML = describe(pc.k, askedMs);
     if (scroll) scrollToPiece(p, askedMs);
   }
-  function scrollToPiece(p, ms) {
+  function scrollToPiece(p, ms, still) {
     var el = grid.querySelector(".blk[data-p='" + p + "']"), col = el.parentNode;
     var headH = grid.querySelector(".tl-head").offsetHeight, hoursW = grid.querySelector(".tl-hours").offsetWidth;
     var vw = wrap.clientWidth - hoursW, vh = wrap.clientHeight - headH;
     var focus = ms != null ? y(ms, DAY0 + pieces[p].d * DAY) : el.offsetTop + Math.min(el.offsetHeight, vh) / 2;
     var left = col.offsetLeft - (vw - col.offsetWidth) / 2;
     var top = focus - vh / 2;
-    var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var smooth = !still && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     wrap.scrollTo({ left: Math.max(0, left), top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
   }
 
@@ -116,10 +118,6 @@
   }
   function nextHit() {
     if (!hits.length) { search(); if (!hits.length) return; }
-    if (hitPos < 0) {
-      var nowK = R.blockAt(Date.now());
-      if (nowK >= 0) for (var i = 0; i < hits.length; i++) if (hits[i] >= nowK) { hitPos = i - 1; break; }
-    }
     hitPos = (hitPos + 1) % hits.length;
     show(pieceFor(hits[hitPos]), null, true);
     $("readout").innerHTML += " <span class='mut'>· " + (hitPos + 1) + " di " + hits.length + "</span>";
@@ -128,47 +126,25 @@
   /* ---- what plays at a given time ---- */
   function days() {
     var sel = $("day");
-    for (var d = 0; d <= DAYS; d++) {                  // calendar dates 5 → 27 Dec
+    for (var d = 0; d <= DAYS; d++) {                  // calendar dates, from the opening to the last hour on air
       var ms = DAY0 + 12 * HOUR + d * DAY, p = R.parts(ms);
+      if (R.romeToMs(p.year + "-12-" + ("0" + p.day).slice(-2), "00:00") >= R.END) break;
       var o = document.createElement("option");
       o.value = p.year + "-12-" + ("0" + p.day).slice(-2);
       o.textContent = R.dayLabel(ms);
       sel.appendChild(o);
     }
-    var t = Date.now(), p2 = R.parts(t);
-    if (R.slotIndex(t) >= 0) { sel.value = p2.year + "-12-" + ("0" + p2.day).slice(-2); $("time").value = p2.hour + ":" + p2.minute; }
-    else { sel.selectedIndex = 0; $("time").value = "18:00"; }
+    sel.selectedIndex = 0; $("time").value = "18:00";
   }
+  function when(ms) { return R.dayLabel(ms) + ", " + R.hm(ms); }
   function go() {
     var v = $("time").value || "00:00", ms = R.romeToMs($("day").value, v.slice(0, 5)), k = R.blockAt(ms);
     if (ms < R.START || ms >= R.END || k < 0) {
-      $("readout").innerHTML = "<span class='din'>" + esc(R.dayLabel(ms) + ", " + R.hm(ms)) + "</span> &nbsp;→&nbsp; fuori dalla trasmissione <span class='mut'>(dal 5 dic, ore 18:00, al 27 dic, ore 02:00)</span>";
+      $("readout").innerHTML = "<span class='din'>" + esc(R.dayLabel(ms) + ", " + R.hm(ms)) + "</span> &nbsp;→&nbsp; fuori dalla trasmissione <span class='mut'>(" + esc(when(R.START) + " – " + when(R.END)) + ")</span>";
       return;
     }
     show(pieceFor(k, ms), ms, true);
   }
-  function goNow(scroll) {
-    var t = Date.now(), k = R.blockAt(t);
-    if (t < R.START || t >= R.END || k < 0) {
-      $("readout").innerHTML = t < R.START ? "La trasmissione comincia il 5 dicembre alle 18:00." : "La trasmissione si è chiusa il 27 dicembre alle 02:00.";
-      if (scroll) show(pieceFor(0), null, true);
-      return;
-    }
-    show(pieceFor(k, t), t, scroll !== false);
-  }
-
-  /* ---- live marks: the current block, today's column, a line at the current minute ---- */
-  function marks() {
-    var t = Date.now(), k = (t >= R.START && t < R.END) ? R.blockAt(t) : -1, line = $("nowline");
-    grid.querySelectorAll(".blk.now").forEach(function (el) { el.classList.remove("now"); });
-    grid.querySelectorAll(".tl-day.today").forEach(function (el) { el.classList.remove("today"); });
-    if (k < 0) { line.hidden = true; return; }
-    grid.querySelectorAll(".blk[data-k='" + k + "']").forEach(function (el) { el.classList.add("now"); });
-    var d = Math.floor((t - DAY0) / DAY), col = grid.querySelector(".tl-col[data-d='" + d + "']");
-    var th = grid.querySelector(".tl-day[data-d='" + d + "']"); if (th) th.classList.add("today");
-    if (col) { line.hidden = false; line.style.left = "calc(var(--cw) * " + d + ")"; line.style.width = "var(--cw)"; line.style.top = T((t - DAY0 - d * DAY) / 60000); }
-  }
-
   /* ---- zoom (v8) ---- */
   function measure() {                               // PPM and CW as laid out now
     PPM = parseFloat(getComputedStyle(grid).getPropertyValue("--ppm0")) * Z || 1;
@@ -268,16 +244,14 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    build(); zoomInit(); days(); marks();
+    build(); zoomInit(); days();
     $("q").addEventListener("input", search);
     $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); nextHit(); } });
     $("qnext").addEventListener("click", nextHit);
     $("go").addEventListener("click", go);
     $("time").addEventListener("keydown", function (e) { if (e.key === "Enter") go(); });
-    $("nowbtn").addEventListener("click", function () { goNow(true); });
-    setInterval(marks, 30e3);
     var u = new URLSearchParams(location.search);
     if (u.get("q")) { $("q").value = u.get("q"); search(); nextHit(); }
-    else if (R.slotIndex(Date.now()) >= 0 || location.hash === "#ora") goNow(true);
+    else scrollToPiece(0, null, true);                 // open on the first evening, not on the empty morning before it
   });
 })();

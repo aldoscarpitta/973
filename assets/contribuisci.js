@@ -1,30 +1,19 @@
-/* 97.3 — contribuisci: one form for any material (files or a link, free "che cos'è"), plus "registra ora" (registra.html). */
+/* 97.3 — contribuisci: one form for any material (files or a link, free "che cos'è").
+ * 29 Dec 2026: "registra ora" is closed; two separate consents (January on 973.live: required; permanent sound archive:
+ * optional). Both answers, the exact words shown and the time go into the metadata: meta.consents. */
 (function () {
   "use strict";
   var S = window.R973S, C = S.C, MAX = S.MAX, OPEN = S.OPEN;
-  var RIGHTS = { invio: 1 };                     // the upload form asks for rights; registra.html does not
+  var RIGHTS = { invio: 1 };                     // forms that ask for the first consent
 
-  var TERMS = "Inviando, il suono va in onda su 97.3 così com’è e resta nell’archivio della radio. " +
-    "Firma, note e contatti servono solo a citarti e, se lo chiedi, a ricontattarti: non li pubblichiamo altrove e non li cediamo. " +
+  var TERMS = "Sul sito i suoni si ascoltano e basta, non c’è un tasto per scaricarli; chi ascolta online, però, può sempre registrare. " +
+    "Titolo e firma possono comparire accanto al suono, note e contatto no. " +
     "Per ritirare un contributo scrivi nella cassetta dei reclami, nella pagina progetto. ";
 
-  /* ---- accordion ---- */
-  function accordion() {
-    var opts = document.querySelectorAll(".opt[id]");
-    function open(sec, on) {
-      var b = sec.querySelector(":scope > button"), p = sec.querySelector(".panel");
-      b.setAttribute("aria-expanded", on ? "true" : "false"); p.hidden = !on;
-    }
-    opts.forEach(function (sec) {
-      sec.querySelector(":scope > button").addEventListener("click", function () {
-        var on = this.getAttribute("aria-expanded") !== "true";
-        opts.forEach(function (s) { open(s, false); });
-        open(sec, on);
-        if (on) history.replaceState(null, "", "#" + sec.id);
-      });
-    });
-    var t = document.getElementById(location.hash.slice(1));
-    if (t && t.classList.contains("opt") && t.querySelector(".panel")) open(t, true);
+  function consents(form) {                      // what was asked, in the words on the page, and what was answered
+    function words(k) { var el = form.querySelector("[data-consenso=" + k + "]"); return el ? el.textContent.replace(/\s+/g, " ").trim() : ""; }
+    return { gennaio: form.querySelector("[name=diritti]").checked, permanente: form.querySelector("[name=permanente]").checked,
+      testo_gennaio: words("gennaio"), testo_permanente: words("permanente"), at: new Date().toISOString() };
   }
 
   function wireForm(form) {
@@ -57,9 +46,9 @@
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      if (!OPEN) { S.setStatus(st, "err", "L’invio non è ancora aperto."); return; }
+      if (!OPEN) { S.setStatus(st, "err", "In questo momento non riceviamo suoni."); return; }
       var f = {};
-      new FormData(form).forEach(function (v, k) { if (k !== "file" && k !== "diritti") f[k] = String(v).trim(); });
+      new FormData(form).forEach(function (v, k) { if (k !== "file" && k !== "diritti" && k !== "permanente") f[k] = String(v).trim(); });
       if (!files.length && !f.link) { S.setStatus(st, "err", "Scegli uno o più file, o incolla un link."); return; }
       if (f.link && !/^https?:\/\/\S+\.\S+/.test(f.link)) { S.setStatus(st, "err", "Il link non sembra un indirizzo web (deve iniziare con https://)."); return; }
       var missing = Array.prototype.filter.call(form.querySelectorAll("[required]"), function (el) { return !el.value.trim(); });
@@ -67,13 +56,13 @@
         S.setStatus(st, "err", "Manca: " + missing.map(function (el) { return el.closest("label").querySelector("span").firstChild.textContent.trim(); }).join(", ") + ".");
         missing[0].focus(); return;
       }
-      if (RIGHTS[kind] && !form.querySelector("[name=diritti]").checked) { S.setStatus(st, "err", "Spunta la casella sui diritti."); form.querySelector("[name=diritti]").focus(); return; }
+      if (RIGHTS[kind] && !form.querySelector("[name=diritti]").checked) { S.setStatus(st, "err", "Manca il tuo sì: spunta la prima casella. La seconda è facoltativa."); form.querySelector("[name=diritti]").focus(); return; }
       var bad = files.filter(function (x) { return x.size > MAX || !S.extOf(x.name, x.type); });
       if (bad.length) { S.setStatus(st, "err", bad[0].name + ": " + (bad[0].size > MAX ? "supera " + (C.MAX_MB || 25) + " MB. Per file grandi incolla un link." : "formato non riconosciuto.")); return; }
 
       sub = sub || kind + "-" + S.rid();
-      var base = S.clean(Object.assign({ kind: kind, submission: sub, sent_at: new Date().toISOString(), page: "radio973-web-3",
-        rights: RIGHTS[kind] ? true : undefined }, f));
+      var base = S.clean(Object.assign({ kind: kind, submission: sub, sent_at: new Date().toISOString(), page: "radio973-web-9",
+        rights: RIGHTS[kind] ? true : undefined, consents: RIGHTS[kind] ? consents(form) : undefined }, f));
       btn.disabled = true; S.busy++;
       var todo = files.map(function (x, i) { return i; }).filter(function (i) { return !sent[i]; });
       var chain = Promise.resolve();
@@ -95,7 +84,7 @@
       chain.then(function () {
         S.bar(br, 1);
         var n = files.length;
-        S.setStatus(st, "ok", "Ricevuto" + (n > 1 ? " (" + n + " file)" : "") + ". Grazie: andrà in onda su 97.3.");
+        S.setStatus(st, "ok", "Ricevuto" + (n > 1 ? " (" + n + " file)" : "") + ". Grazie. Lo ascoltiamo prima di metterlo online.");
         form.reset(); files = []; sent = []; sub = null; showFiles(); hint.hidden = true;
       }, function (err) {
         S.bar(br, null);
@@ -108,8 +97,7 @@
   window.addEventListener("beforeunload", function (e) { if (S.busy) { e.preventDefault(); e.returnValue = ""; } });
 
   document.addEventListener("DOMContentLoaded", function () {
-    if (location.hash === "#registra") { location.replace("registra.html"); return; }   // old links and QR codes
-    if (/^#(suono|album|campo)$/.test(location.hash)) history.replaceState(null, "", "#invia");   // older links
+    if (/^#(suono|album|campo|registra)$/.test(location.hash)) location.replace("#invia");   // older links and QR codes
     document.querySelectorAll("[data-terms]").forEach(function (el) {
       el.textContent = TERMS;
       var a = document.createElement("a"); a.href = "privacy.html"; a.textContent = "Informativa privacy"; el.appendChild(a);
@@ -117,7 +105,6 @@
     document.querySelectorAll("[data-maxmb]").forEach(function (el) { el.textContent = C.MAX_MB || 25; });
     document.getElementById("closed").hidden = OPEN;
     if (!OPEN) document.querySelectorAll("form button[type=submit]").forEach(function (b) { b.disabled = true; });
-    accordion();
     document.querySelectorAll("form[data-kind]").forEach(wireForm);
   });
 })();

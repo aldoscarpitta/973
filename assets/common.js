@@ -1,4 +1,5 @@
-/* 97.3 — shared: categories, time in Europe/Rome, now playing. */
+/* 97.3 — shared by the palinsesto page: categories, time in Europe/Rome, programme blocks.
+ * v9 (29 Dec 2026): the FM radio is off, "in onda ora" removed (nothing is read from the drop box any more). */
 (function () {
   "use strict";
   var C = window.R973_CONFIG || {};
@@ -129,77 +130,8 @@
   }
   function norm(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 
-  /* ---- now playing: tower report if fresh, otherwise the palinsesto ---- */
-  var nowURL = C.NOW_URL || (C.DROPBOX_URL ? C.DROPBOX_URL + (C.DROPBOX_URL.indexOf("?") < 0 ? "?" : "&") + "now=1" : "");
-  var tower = null; // last good report: {now:{file,title,...}, updated: ms}
-
-  function basename(f) { return String(f || "").split(/[\\/]/).pop(); }
-  /* v7.5: the public name of a file = its name without folder and audio extension (Aldo, 6 Dec) */
-  var AUDIO_EXT = /\.(wav|wave|aif|aiff|aifc|flac|mp3|m4a|aac|ogg|oga|opus|caf|w64|rf64)$/i;
-  function fileName(f) { return basename(f).replace(AUDIO_EXT, "").trim(); }
-  /* Contributors' material is never named on the "now" line: for a contributors' item (tower tag/cat) the line
-     shows what the palinsesto shows for that time (public title, else "Contributi").
-     v7.6 (Aldo, 6 Dec): with a fresh report the TOWER decides, not the hour: a /cue sequence or placement playing
-     inside a contributi hour is named (the tower masks every contributors' item itself, file "" + tag "contrib").
-     Without a report: the hour's category, as before. */
-  var CONTRIB_TAGS = /^(upload|contrib|contributi|soundscape)$/i;
-  function contribNow(t, now) {
-    if (now) return now.cat === "contrib" || CONTRIB_TAGS.test(now.tag || "");
-    var i = slotIndex(t), sl = i >= 0 ? P.slots[i] : null;
-    return !!(sl && sl.c === "contrib");
-  }
-
-  function render() {
-    var t = Date.now();
-    var fresh = tower && tower.updated && (t - tower.updated) < (C.NOW_STALE_MIN || 4) * 60e3;
-    var i = slotIndex(t);
-    var label, file, fromGrid = false;
-    if (fresh && i >= 0 && contribNow(t, tower.now)) {
-      label = "in onda ora su 97.3 · Arcidosso (GR)";
-      // a contributors' item: in a contributi hour what the palinsesto shows, elsewhere "Contributi"
-      file = (P.slots[i] && P.slots[i].c === "contrib" && blockText(blockAt(t))) || catName("contrib"); fromGrid = true;
-    } else if (fresh) {
-      label = "in onda ora su 97.3 · Arcidosso (GR)";
-      file = fileName(tower.now.file) || tower.now.title || (i >= 0 ? blockText(blockAt(t)) : "") || "—";
-    } else if (i >= 0) {
-      label = "in onda ora su 97.3 · Arcidosso (GR)";
-      file = blockText(blockAt(t)); fromGrid = true;
-    } else if (t < START) {
-      label = "dal 5 dicembre, ore 18:00 su 97.3 · Arcidosso (GR)";
-      file = "";
-    } else {
-      label = "97.3 · Arcidosso (GR) · la trasmissione si è chiusa il 27 dicembre, ore 02:00";
-      file = "";
-    }
-    document.querySelectorAll("[data-now-label]").forEach(function (el) { el.textContent = label; });
-    document.querySelectorAll("[data-now-file]").forEach(function (el) {
-      el.textContent = file; el.classList.toggle("from-grid", fromGrid);
-      el.title = fromGrid ? "dal palinsesto" : "";
-    });
-    document.querySelectorAll("[data-now-dot]").forEach(function (el) { el.classList.toggle("off", !(fresh || i >= 0)); });
-  }
-
-  function poll() {
-    if (!nowURL || document.hidden) { render(); return; }
-    var sep = nowURL.indexOf("?") < 0 ? "?" : "&";
-    fetch(nowURL + sep + "_=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.ok && j.now && j.updated) tower = { now: j.now, updated: +j.updated };
-      })
-      .catch(function () { /* keep the last report; render() decides if it is still fresh */ })
-      .then(render);
-  }
-
   window.R973 = { C: C, P: P, CATS: CATS, MODES: MODES, HOUR: HOUR, START: START, END: END, N: N,
     parts: parts, dayLabel: dayLabel, hm: hm, romeToMs: romeToMs, slotIndex: slotIndex, slotStart: slotStart,
-    cat: cat, catName: catName, slotText: slotText, norm: norm, render: render, fileName: fileName, contribNow: contribNow,
+    cat: cat, catName: catName, slotText: slotText, norm: norm,
     BLOCKS: BLOCKS, EXACT: EXACT, blockAt: blockAt, blockText: blockText };
-
-  document.addEventListener("DOMContentLoaded", function () {
-    poll();
-    setInterval(poll, (C.NOW_POLL_S || 30) * 1000);
-    setInterval(render, 20e3);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
-  });
 })();

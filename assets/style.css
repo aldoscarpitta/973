@@ -208,6 +208,14 @@ input[type=date]::-webkit-calendar-picker-indicator, input[type=time]::-webkit-c
 .legal p, .legal li { color: var(--text); }
 .legal ul { padding-left: 1.2rem; }
 
+/* permesso: two questions, sì / no */
+.ask { border: 0; margin: 1rem 0 0; padding: 0; }
+.ask legend { padding: .4rem 0 .5rem; color: var(--text); font-size: 1.05rem; line-height: 1.4; }
+.ask label { display: inline-flex; align-items: center; gap: .5rem; margin-right: 1.8rem; padding: .3rem 0; cursor: pointer;
+  font-family: var(--din); font-weight: 700; color: var(--lava); font-size: 1.15rem; }
+.ask input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--lava); }
+.ask label:has(input:checked) { color: var(--glow); }
+
 /* reclami */
 .box { margin-top: 3rem; border-top: 1px solid var(--line-hi); padding-top: 1.2rem; max-width: 44rem; }
 .box h2 { font-family: var(--din); font-weight: 700; color: var(--lava); font-size: clamp(1.45rem, 2.6vw, 2.15rem); margin: 0 0 .5rem; line-height: 1.1; }

@@ -8,11 +8,9 @@
 <meta name="theme-color" content="#070302">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css">
-<script src="config.js"></script>
 <script src="data/palinsesto.js"></script>
 <script src="assets/common.js" defer></script>
 <script src="assets/palinsesto.js" defer></script>
-<script src="assets/reclami.js" defer></script>
 </head>
 <body class="pal">
 <div class="ground" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
@@ -24,11 +22,11 @@
     <li><a href="palinsesto.html" aria-current="page">palinsesto</a></li>
     <li><a href="progetto.html">progetto</a></li>
   </ul></nav>
-  <p class="now-mini"><span class="dot" data-now-dot></span><span class="din" data-now-label></span> &nbsp; <span data-now-file></span></p>
 </header>
 
 <section class="page" aria-label="ricerca">
   <h1>palinsesto</h1>
+  <p class="small" style="margin:0 0 .9rem">Quello che era in programma su 97.3 FM, dal 5 al 28 dicembre 2026. Qualche volta la torre ha fatto di testa sua.</p>
   <div class="controls">
     <label class="ctl"><span>cerca un titolo o un nome</span>
       <span class="in">
@@ -36,18 +34,16 @@
         <button type="button" id="qnext" title="vai al prossimo risultato">prossimo ↓</button>
       </span>
     </label>
-    <div class="ctl"><span>cosa va in onda il…</span>
+    <div class="ctl"><span>cosa c’era in programma il…</span>
       <span class="in">
         <select id="day" aria-label="giorno"></select>
         <input type="time" id="time" value="12:00" step="60" aria-label="ora">
         <button type="button" class="primary" id="go">vai</button>
-        <button type="button" id="nowbtn">adesso</button>
       </span>
     </div>
   </div>
   <div class="readrow">
     <p class="readout" id="readout" aria-live="polite"></p>
-    <button type="button" class="suggbtn" id="suggopen">suggerisci un cambiamento</button>
   </div>
 </section>
 
@@ -62,19 +58,5 @@
     <button type="button" id="zfull" aria-label="schermo intero" aria-pressed="false" title="schermo intero">⤢</button>
   </div>
 </div>
-<dialog class="sugg" id="sugg" aria-labelledby="h-sugg">
-  <form id="suggform" novalidate>
-    <button type="button" class="x" aria-label="chiudi">×</button>
-    <h2 id="h-sugg">suggerisci un cambiamento</h2>
-    <p class="small">Un programma da spostare, qualcosa che manca, un’ora che vorresti diversa. Due righe bastano.</p>
-    <p class="small ref" id="suggref" hidden></p>
-    <input type="hidden" name="tipo" value="palinsesto">
-    <input type="hidden" name="riferimento" value="">
-    <label class="f"><span>messaggio</span><textarea name="messaggio" maxlength="600" required rows="4"></textarea></label>
-    <label class="f" style="margin-top:.8rem"><span>contatto <i>(facoltativo, se vuoi una risposta)</i></span><input type="text" name="contatto" maxlength="160" placeholder="email o telefono"></label>
-    <button class="btn" type="submit">invia</button>
-    <p class="status" role="status"></p>
-  </form>
-</dialog>
 </body>
 </html>
